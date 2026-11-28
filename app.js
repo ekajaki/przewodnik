@@ -110,7 +110,7 @@ function renderStatic(){
   $("plans").innerHTML=PLANS.map(function(p){return planCard(p)}).join("");
   $("rain-plans").innerHTML=RAINPLANS.map(function(p){return planCard(p,true)}).join("");
   $("it-list").innerHTML=sortByDist(IT).map(function(o){return card(o,{noKm:false,sec:"start"})}).join("");
-  $("sleep-list").innerHTML=sortByDist(SLEEP).map(function(o){return card(o,{noKm:true,sec:"jedzenie"})}).join("");
+  $("sleep-list").innerHTML=sortByDist(SLEEP).map(function(o){return card(o,{sec:"info"})}).join("");
   $("rain-list").innerHTML=(function(a){return a.filter(function(o){return o.pin}).concat(a.filter(function(o){return !o.pin}))})(sortByDist(RAIN)).map(function(o){return card(o,{sec:"deszcz"})}).join("");
   renderEvents(); renderShops(); renderFun(); renderAttr(); renderFood(); renderFavs(); renderStay(); renderBike(); szIdx=null; renderIdeas(); renderSearch(); mapAria();
 }
@@ -208,7 +208,7 @@ $("shop-toggle").addEventListener("click",function(e){var b=e.target.closest(".c
 /* ---------- Ulubione / Mój plan ---------- */
 function allItems(){
   var out=[];
-  [["atrakcje",ATTR],["rozrywka",FUN],["jedzenie",FOOD],["imprezy",EVENTS],["sklepy",SHOPS],["sklepy",FUEL],["deszcz",RAIN],["start",IT],["jedzenie",SLEEP]].forEach(function(p){
+  [["atrakcje",ATTR],["rozrywka",FUN],["jedzenie",FOOD],["imprezy",EVENTS],["sklepy",SHOPS],["sklepy",FUEL],["deszcz",RAIN],["start",IT],["info",SLEEP]].forEach(function(p){
     p[1].forEach(function(o){out.push({sec:p[0],o:o});});});
   return out;
 }
@@ -264,7 +264,7 @@ function szIndex(){
   var S=SZ.slownik[LANG]||SZ.slownik.pl||{}; Object.keys(S).forEach(function(t){labels[t]=S[t];});
   phrases.sort(function(a,b){return b[0].length-a[0].length});
   var items=[];
-  [["atrakcje",ATTR,"ATTR"],["rozrywka",FUN,"FUN"],["jedzenie",FOOD,"FOOD"],["imprezy",EVENTS,"EVENTS"],["sklepy",SHOPS,"SHOPS"],["sklepy",FUEL,"FUEL"],["deszcz",RAIN,"RAIN"],["start",IT,"IT"],["jedzenie",SLEEP,"SLEEP"]].forEach(function(p){
+  [["atrakcje",ATTR,"ATTR"],["rozrywka",FUN,"FUN"],["jedzenie",FOOD,"FOOD"],["imprezy",EVENTS,"EVENTS"],["sklepy",SHOPS,"SHOPS"],["sklepy",FUEL,"FUEL"],["deszcz",RAIN,"RAIN"],["start",IT,"IT"],["info",SLEEP,"SLEEP"]].forEach(function(p){
     p[1].forEach(function(o){var L=loc(o),tg={};
       (SZ.tagi[o._orig||o.n]||[]).forEach(function(t,i){tg[t]=i<2?1.5:1;});
       (SZ_SRC_TAG[p[2]]||[]).forEach(function(t){tg[t]=tg[t]||1;});
@@ -518,7 +518,7 @@ var MAP_REG_B=[[53.95,16.84],[54.79,18.30]], MAP_DET_B=[[54.03359,17.09473],[54.
 /* warstwy pinezek: [klucz, kolor, dane, widok z kartą, domyślnie włączona] */
 function mfsCats(){return [
   ["atrakcje","#1e4f96",ATTR,"atrakcje",true],["rozrywka","#3f9a45",FUN,"rozrywka",true],["jedzenie","#d8333f",FOOD,"jedzenie",true],
-  ["noclegi","#6b4fa0",SLEEP,"jedzenie",true],["deszcz","#2a74c0",RAIN,"deszcz",true],["imprezy","#b07800",EVENTS,"imprezy",true],
+  ["noclegi","#6b4fa0",SLEEP,"info",true],["deszcz","#2a74c0",RAIN,"deszcz",true],["imprezy","#b07800",EVENTS,"imprezy",true],
   ["sklepy","#b8860b",SHOPS,"sklepy",true],["paliwo","#7a4a2a",FUEL,"sklepy",true],["info","#0f2a52",IT,"start",true]];}
 var MFS_ICO={noclegi:"stay",imprezy:"events",info:"info"};
 function mfsLabel(k){if(k==="noclegi")return LANG==="en"?"Stay":LANG==="de"?"Unterkunft":"Noclegi";if(k==="paliwo")return LANG==="en"?"Fuel":LANG==="de"?"Tanken":"Paliwo";if(k==="info")return mft("info");

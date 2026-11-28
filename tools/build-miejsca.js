@@ -309,7 +309,7 @@ function placePage(it, all) {
   if (o.cen && o.cen.length) b += '<section class="box"><h2>Cennik</h2>' + o.cen.map(r => `<p><b>${esc(r[0])}</b> – ${esc(r[1])}${r[2] ? `<br><span class="sm">${esc(r[2])}</span>` : ""}</p>`).join("") + "</section>\n";
   if (o.msze) b += mszeHtml(o.msze) + "\n";
   b += '<div class="acts">' + (o.acc === "zakaz" ? "" : `<a class="btn p" href="${esc(mapsUrl(o))}" target="_blank" rel="noopener">Prowadź</a>`) +
-    `<a class="btn" href="/#${esc(it.sec)}/${esc(slug(o._orig || o.n))}">Otwórz w przewodniku</a></div>\n</article>\n`;
+    `<a class="btn" href="/#${esc(it.base === "noclegi" ? "info" : it.sec)}/${esc(slug(o._orig || o.n))}">Otwórz w przewodniku</a></div>\n</article>\n`;
   if (o.ll) {
     const near = all.filter(x => x !== it && x.o.ll && x.o.n !== o.n).map(x => ({ x, d: dist(o.ll, x.o.ll) })).sort((a, c) => a.d - c.d).slice(0, 6);
     if (near.length) b += '<section><h2>W pobliżu</h2><ul class="ls">' + near.map(n => `<li><a href="/miejsca/${esc(n.x.file)}.html"><span>${esc(n.x.o.n)}<small>${esc(SECTIONS[n.x.sec].name)}</small></span><small>${esc(kmTxt(n.d))}</small></a></li>`).join("") + "</ul></section>\n";

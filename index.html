@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20261128e">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261128f">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -604,9 +604,6 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   <div id="food-list"></div>
   <p data-i18n="fo.note" class="note"><b>Uwaga:</b> restauracja „Młyn” w Bytowie (ul. Wolności 15) spłonęła 25.10.2026 i jest nieczynna.</p>
 
-  <h2 data-i18n="sl.h" class="sh">Noclegi w Łupawsku</h2>
-  <p data-i18n="sl.l" class="lead">Wszystkie obiekty leżą nad Jeziorem Jasień, kilka minut pieszo od siebie.</p>
-  <div id="sleep-list"></div>
 </section>
 
 <!-- ===================== IMPREZY ===================== -->
@@ -700,6 +697,10 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
     </ul>
   </div>
 
+  <h2 data-i18n="sl.h" class="sh" id="noclegi">Noclegi w okolicy</h2>
+  <p data-i18n="sl.l" class="lead">Od najbliższego do najdalszego trasą samochodem. Pierwsze trzy obiekty leżą w Łupawsku nad Jeziorem Jasień, kilka minut pieszo od siebie.</p>
+  <div id="sleep-list"></div>
+
   <div class="card open">
     <h3 data-i18n="in.ru">Zasady w okolicy</h3>
     <ul data-i18n="in.rul" class="info">
@@ -732,16 +733,16 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   </div>
 </nav>
 
-<script src="vendor/leaflet.js?v=20261128e"></script>
-<script src="config.js?v=20261128e"></script>
-<script src="dane.js?v=20261128e"></script>
-<script src="icons.js?v=20261128e"></script>
-<script src="foto/foto.js?v=20261128e" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20261128e"></script>
-<script>window.PRZ_V="20261128e";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261128e"><\/script>');</script>
-<script src="szukaj-dane.js?v=20261128e"></script>
-<script src="drogi.js?v=20261128e" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20261128e"></script>
+<script src="vendor/leaflet.js?v=20261128f"></script>
+<script src="config.js?v=20261128f"></script>
+<script src="dane.js?v=20261128f"></script>
+<script src="icons.js?v=20261128f"></script>
+<script src="foto/foto.js?v=20261128f" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20261128f"></script>
+<script>window.PRZ_V="20261128f";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261128f"><\/script>');</script>
+<script src="szukaj-dane.js?v=20261128f"></script>
+<script src="drogi.js?v=20261128f" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20261128f"></script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){
