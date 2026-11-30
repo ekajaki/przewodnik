@@ -1,6 +1,11 @@
 /* Zdjęcia przewodnika. FOTO[nazwa pozycji z dane.js] = {src:"plik.jpg", credit:"Fot. …, licencja"}; FOTO_KAT[kategoria] = {...} – zdjęcia do kafli. */
 window.FOTO_BASE=(document.currentScript&&document.currentScript.src||"").replace(/foto\.js.*$/,"");
 window.FOTO={
+ "Brukowana droga z Jasienia do stacji kolejowej": {
+  "src": "atrakcje-brukowana-droga-jasien.jpg",
+  "credit": "Fot. eKajaki.pl",
+  "slabe": "zdjęcie tablicy – przydałoby się zdjęcie samego bruku"
+ },
  "Sauna fińska nad Jeziorem Jasień – eKajaki.pl": {
   "src": "deszcz-sauna-ekajaki.jpg",
   "credit": "Fot. eKajaki.pl",
