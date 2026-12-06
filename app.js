@@ -75,7 +75,7 @@ function card(o0,opts){
   var o=loc(o0), id=oid(o0), sec=opts.sec||"";
   var k=km(o0);
   var F=(window.FOTO||{})[o0.n];
-  var h='<article class="card'+(F?' has-ph':'')+((o0.pin&&(opts.sec==="rozrywka"||opts.sec==="deszcz"))||opts.feat?' feat':'')+'" data-id="'+id+'">'+(F&&!opts.noPhoto?'<figure class="ph"><picture>'+(/^https?:/i.test(F.src)?'':'<source type="image/avif" srcset="'+esc(window.fotoM(F.src,"avif"))+'">')+'<img loading="lazy" decoding="async" src="'+esc(window.fotoM(F.src))+'" alt="'+esc(o.n)+'"></picture><figcaption>'+esc(F.credit||"")+'</figcaption></figure>':'')+'<div class="ch"><h3>'+esc(o.n)+'</h3>'+
+  var h='<article class="card'+(F?' has-ph':'')+((o0.pin&&(opts.sec==="rozrywka"||opts.sec==="deszcz"))||opts.feat?' feat':'')+'" data-id="'+id+'">'+(F&&!opts.noPhoto?'<figure class="ph"><picture>'+(/^https?:/i.test(F.src)?(/\/pulpit\/przewodnik\/foto\/[0-9a-f-]+\.avif$/i.test(F.src)?'<source type="image/avif" srcset="'+esc(F.src)+'">':''):'<source type="image/avif" srcset="'+esc(window.fotoM(F.src,"avif"))+'">')+'<img loading="lazy" decoding="async" src="'+esc(/\/pulpit\/przewodnik\/foto\/[0-9a-f-]+\.avif$/i.test(F.src)?F.src.replace(/\.avif$/i,".jpg"):window.fotoM(F.src))+'" alt="'+esc(o.n)+'"></picture><figcaption>'+esc(F.credit||"")+'</figcaption></figure>':'')+'<div class="ch"><h3>'+esc(o.n)+'</h3>'+
     (opts.noFav?'':'<button class="fav'+(isFav(id)?' on':'')+'" data-fav="'+id+'" aria-pressed="'+isFav(id)+'" aria-label="'+esc(T("favA"))+'">'+(isFav(id)?ic('staron'):ic('star'))+'</button>')+'</div>'+
     '<p class="meta">'+ic('pin')+' '+esc(o.p)+(k&&!opts.noKm?' · '+k+(ORIGIN_ME?' '+T("fromMe"):''):'')+'</p>';
   if(opts.extra)h+=opts.extra;
@@ -85,6 +85,7 @@ function card(o0,opts){
   if(opts.tag)tags.unshift(opts.tag);
   if(o0.pol)tags.unshift('<span class="tag pol">'+ic('tip')+' '+esc(T("pol"))+'</span>');
   if(o0.chk)tags.push('<span class="tag chk" title="'+esc(T("chkT"))+'">'+esc(T("chk"))+'</span>');
+  if(o0.wst)tags.push('<span class="tag wst wst-'+o0.wst+'">'+esc(T("wst_"+o0.wst))+'</span>');
   if(o0.acc)tags.unshift('<span class="tag acc acc-'+o0.acc+'">'+ic(o0.acc==="zakaz"?"warn":"key")+' '+esc(T("acc_"+o0.acc))+'</span>');
   if(tags.length)h+='<div class="tags">'+tags.join("")+'</div>';
   if(o.d)h+='<p>'+esc(o.d)+(o._onlyPl&&T("onlyPl")?' <span class="small">'+esc(T("onlyPl"))+'</span>':'')+'</p>';
@@ -791,7 +792,7 @@ function rowToItem(r){
   if(r.sekcja==="plany"||r.sekcja==="plany_deszcz")
     return {t:r.nazwa,steps:String(r.kroki||"").split("\n").map(function(s){return s.trim()}).filter(Boolean)};
   var it={n:r.nazwa,p:r.miejsce||"",d:r.opis||"",c:(r.kategorie||[]).slice(),t:r.telefon||"",w:r.www||"",adr:r.adres||"",h:r.godziny||"",chk:!!r.sprawdz,pol:!!r.polecane,i18n:i18n};
-  if(r.godziny_oh)it.oh=r.godziny_oh; if(r.dostep)it.acc=r.dostep;
+  if(r.godziny_oh)it.oh=r.godziny_oh; if(r.dostep)it.acc=r.dostep; if(/^(bezplatny|platny|czesciowo)$/.test(r.wstep||""))it.wst=r.wstep;
   if(r.lat!=null&&r.lng!=null)it.ll=[+r.lat,+r.lng]; else if(r.km!=null)it.km=+r.km;
   if(r.sekcja==="imprezy"){it.typ=r.typ||null;it.od=r.data_od||"";it.do=r.data_do||"";it.mies=r.miesiac||null;it.ost=r.ostatnio||null;}
   if(r.sekcja==="rozrywka"&&it.c.length)it.kat=it.c[0];
@@ -799,7 +800,7 @@ function rowToItem(r){
   return it;
 }
 /* poprawka z panelu nadpisuje tylko pola z panelu; to, czego panel nie edytuje (msze, cennik, sezon, wyróżnienie, ikony), zostaje z pliku */
-var KEEP_FIELDS=["msze","cen","sez","pin","ico","nowe","kat","typ","mies","ost","km","oh","acc"];
+var KEEP_FIELDS=["msze","cen","sez","pin","ico","nowe","kat","typ","mies","ost","km","oh","acc","wst"];
 function mergeRow(o,it){if(!it||it.steps)return it;KEEP_FIELDS.forEach(function(k){if(it[k]==null&&o[k]!=null)it[k]=o[k];});
   if(!(it.c&&it.c.length)&&o.c)it.c=o.c.slice(); if(!it.ll&&o.ll&&it.km==null)it.ll=o.ll; it._orig=o.n||o.t; return it;}
 function fixEv(list){(list||[]).forEach(function(e){if(!e.typ)e.typ="inne";if(e.ost==null)e.ost="";});}
