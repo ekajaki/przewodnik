@@ -3,7 +3,7 @@
    - zdjęcia i kafle mapy: osobna, trwała pamięć – NIE kasuje się przy aktualizacji przewodnika,
    - kafle mapy 9–11 (cały region) zapisują się po załadowaniu strony, gdy zasięg jest dobry (strona wysyła „kafle-start”); „Zapisz na offline” dociąga resztę (offline-lista.json),
    - pogoda, IMGW i baza wpisów: sieć z limitem czasu, a bez zasięgu ostatnia kopia. */
-var V="przewodnik-20261130c", MEDIA="przewodnik-media",
+var V="przewodnik-20261206a", MEDIA="przewodnik-media",
 CORE=["./","index.html","app.js","dane.js","i18n.js","i18n-dane.js","szukaj-dane.js","foto/foto.js","ukryte.json","drogi.js","mapa/mapa-region-800.webp","mapa/mapa-region-1600.webp","icons.js","config.js","manifest.webmanifest","vendor/leaflet.js","rozeta.svg","haft.svg","ornament.svg","wzor.svg","rozeta-linia.svg","vendor/leaflet.css","vendor/images/layers.png","vendor/images/layers-2x.png"];
 var KEEP={"przewodnik-tiles":1,"przewodnik-ext":1};KEEP[MEDIA]=1;
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(CORE.map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){})}))}).then(function(){return self.skipWaiting()}));});
@@ -58,8 +58,11 @@ self.addEventListener("fetch",function(e){
   var same=u.origin===location.origin;
   if(same){
     /* strona i skrypty: od razu z pamięci, w tle odświeżenie; bez kopii – sieć (max 8 s), potem strona główna */
-    var net=fetch(r.url,{cache:"no-cache",credentials:"same-origin"}).then(function(res){if(res.ok){var cp=res.clone();caches.open(V).then(function(c){c.put(r,cp)});}return res;});
-    e.respondWith(caches.open(V).then(function(c){return c.match(r,{ignoreSearch:true});}).then(function(hit){
+    /* świeża kopia wypiera WSZYSTKIE wpisy tego pliku (także bez ?v=) – inaczej ignoreSearch trafiał w starą kopię z instalacji
+       i publikacja bez zmiany numeru wersji nie docierała do telefonów, które już miały przewodnik */
+    var net=fetch(r.url,{cache:"no-cache",credentials:"same-origin"}).then(function(res){if(res.ok){var cp=res.clone();caches.open(V).then(function(c){
+      return c.keys(r,{ignoreSearch:true}).then(function(ks){return Promise.all(ks.filter(function(k){return k.url!==r.url}).map(function(k){return c.delete(k)}));}).then(function(){return c.put(r,cp)});}).catch(function(){});}return res;});
+    e.respondWith(caches.open(V).then(function(c){return c.match(r).then(function(h){return h||c.match(r,{ignoreSearch:true});});}).then(function(hit){
       if(hit){e.waitUntil(net.catch(function(){}));return hit;}
       return zTimeout(net,8000).catch(function(){return caches.match(r,{ignoreSearch:true}).then(function(h){return h||caches.match("index.html");});});
     }));

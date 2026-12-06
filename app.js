@@ -15,7 +15,8 @@ function dist(ll,from){from=from||ORIGIN;var R=6371,toR=Math.PI/180,dLa=(ll[0]-f
 function isTrail(o){var n=String(o&&o.n||"");return /(ścieżk|szlak|trasa rowerow|pętla|rowerem)/i.test(n)&&!/kajak|spływ/i.test(n);}
 function roadKm(o){var D=window.DROGI;if(!D||!o.ll)return null;var r=D[(+o.ll[0]).toFixed(5)+","+(+o.ll[1]).toFixed(5)];return r?r[0]:null;}
 function dOf(o){if(!o.ll)return ORIGIN_ME?null:(o.km==null?null:o.km); if(ORIGIN_ME||isTrail(o))return dist(o.ll); var r=roadKm(o); return r!=null?r:dist(o.ll)*1.3;}
-function km(o){var k=dOf(o); if(k==null)return null; return k<1.5?T("lt2"):T("ok")+Math.round(k)+" km";}
+function roadMin(o){var D=window.DROGI;if(!D||!o.ll||ORIGIN_ME||isTrail(o))return null;var r=D[(+o.ll[0]).toFixed(5)+","+(+o.ll[1]).toFixed(5)];return r&&r[1]?r[1]:null;}
+function km(o){var k=dOf(o); if(k==null)return null; var m=roadMin(o); return (k<1.5?T("lt2"):T("ok")+Math.round(k)+" km")+(m&&k>=1.5?" · "+T("ok")+m+T("minDrive"):"");}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
 function telFmt(t){return t.replace(/^\+48\s?/,"");}
 function norm(s){return String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[̀-ͯ]/g,"");}
@@ -32,8 +33,10 @@ function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(
 var OFFSEASON=(function(){var m=new Date().getMonth()+1;return m>=10||m<=5;})();
 function summerOnly(o){return !!o&&!o.pin&&(/^(Kąpielisko|Plaża|Miejsce (do kąpieli|plażowania))/.test(o.n||"")||/sezon letni|tylko latem|^latem|VII–VIII|kąpielisko strzeżone/i.test(o.h||""))&&!/cały rok|całodobow/i.test(o.h||"");}
 function sortByDist(arr){return arr.slice().sort(function(a,b){var x=dOf(a),y=dOf(b);return (x==null?999:x)-(y==null?999:y)});}
+/* cele do 3 km trasą od bazy i ścieżki blisko bazy: nawigacja piesza, nie samochodowa */
+function walkable(o){if(!o||!o.ll)return false;var r=roadKm(o);if(isTrail(o))return dist(o.ll,HOME)<=3;return r!=null?r<=3:dist(o.ll,HOME)<=2.3;}
 function mapsUrl(o){
-  if(o.ll)return "https://www.google.com/maps/dir/?api=1&destination="+o.ll[0]+","+o.ll[1];
+  if(o.ll)return "https://www.google.com/maps/dir/?api=1&destination="+o.ll[0]+","+o.ll[1]+(walkable(o)?"&travelmode=walking":"");
   return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(o.n+", "+o.p);
 }
 
@@ -47,13 +50,18 @@ function ohRules(oh){
     var spans=m[2].split(",").map(function(t){var x=t.trim().match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);if(!x)return null;var s0=+x[1]*60+ +x[2],e0=+x[3]*60+ +x[4];if(e0<=s0)e0=1440;return [s0,e0]}).filter(Boolean);
     return {days:days,spans:spans};}).filter(Boolean);
 }
+/* zapis zrozumiały w całości? Inaczej nie pokazujemy znaczka – lepiej brak niż fałszywe „Zamknięte” */
+function ohOk(oh,rules){var n=String(oh).split(";").filter(function(r){return r.trim()}).length;
+  return rules.length===n&&rules.every(function(r){return r.days.length&&(r.off||r.spans.length)});}
 function inSeason(sez,d){if(!sez)return true;var md=("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
   return sez[0]<=sez[1]?(md>=sez[0]&&md<=sez[1]):(md>=sez[0]||md<=sez[1]);}
 function hhmm(m){return Math.floor(m/60)+":"+("0"+m%60).slice(-2);}
 function openState(o){
   if(!o.oh)return null;
   var now=new Date(); if(!inSeason(o.sez,now))return {open:false,label:T("offSeason")};
+  if(/^\s*24\/7\s*$/.test(o.oh))return {open:true,label:T("open247")};
   var rules=ohRules(o.oh), dow=now.getDay(), mins=now.getHours()*60+now.getMinutes();
+  if(!ohOk(o.oh,rules))return null;
   function spansFor(d){var s=null;rules.forEach(function(r){if(r.days.indexOf(d)>=0)s=r.off?[]:r.spans;});return s||[];}
   var today=spansFor(dow);
   for(var i=0;i<today.length;i++){if(mins>=today[i][0]&&mins<today[i][1])return {open:true,label:T("openTo")+hhmm(today[i][1])};}
@@ -95,7 +103,7 @@ function card(o0,opts){
   if(li.length)h+='<ul class="info">'+li.join("")+'</ul>';
   if(o0.msze&&LANG==="pl")h+=mszeBox(o0.msze);
   if(o.cen&&o.cen.length)h+='<div class="cennik"><b>'+esc(T("cennik")||"Cennik")+'</b><ul>'+o.cen.map(function(r){return '<li><span class="cn">'+esc(r[0])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</span><span class="cp">'+esc(r[1])+'</span></li>'}).join("")+'</ul></div>';
-  h+='<div class="acts">'+(o0.acc==="zakaz"?'':'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(mapsUrl(o0))+'">'+ic('route')+' '+esc(T("nav"))+'</a>');
+  h+='<div class="acts">'+(o0.acc==="zakaz"?'':'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(mapsUrl(o0))+'">'+ic('route')+' '+esc(T(walkable(o0)?"navWalk":"nav"))+'</a>');
   if(o0.t)h+='<a class="btn" href="tel:'+String(o0.t).replace(/[^\d+]/g,"")+'">'+ic('phone')+' '+esc(telFmt(o0.t))+'</a>';
   if(o0.w&&/^https?:\/\//i.test(o0.w))h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(o0.w)+'">'+ic('web')+' '+esc(T("web"))+'</a>';
   if(!opts.noShare)h+='<button class="btn ghost" data-share="'+id+'" data-sec="'+sec+'" aria-label="'+esc(T("share"))+'">'+ic('share')+'</button>';
@@ -106,13 +114,15 @@ function card(o0,opts){
 function planCard(p0,rain){var p=loc(p0);return '<div class="card plan'+(rain?' rain':'')+'"><h3>'+ic(p0.ico||'')+' '+esc(p.t)+'</h3><ol>'+(p.steps||[]).map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ol></div>';}
 function chipRow(el,items,cur,attr){el.innerHTML=items.map(function(c){return '<button class="chip'+(c[0]===cur?" on":"")+'" data-'+attr+'="'+c[0]+'" aria-pressed="'+(c[0]===cur)+'">'+(c[2]?ic(c[2])+' ':'')+esc(c[1])+'</button>'}).join("");}
 
+/* „Gdy pada”: lista deszczowa + kryte obiekty z Rozrywki (tag deszcz), bez powtórzeń */
+function rainAll(){var seen={};RAIN.forEach(function(o){seen[o.n]=1});return RAIN.concat(FUN.filter(function(o){return (o.c||[]).indexOf("deszcz")>=0&&!seen[o.n]}));}
 /* ---------- Sekcje ---------- */
 function renderStatic(){
   $("plans").innerHTML=PLANS.map(function(p){return planCard(p)}).join("");
   $("rain-plans").innerHTML=RAINPLANS.map(function(p){return planCard(p,true)}).join("");
   $("it-list").innerHTML=sortByDist(IT).map(function(o){return card(o,{noKm:false,sec:"start"})}).join("");
   $("sleep-list").innerHTML=sortByDist(SLEEP).map(function(o){return card(o,{sec:"info"})}).join("");
-  $("rain-list").innerHTML=(function(a){return a.filter(function(o){return o.pin}).concat(a.filter(function(o){return !o.pin}))})(sortByDist(RAIN)).map(function(o){return card(o,{sec:"deszcz"})}).join("");
+  $("rain-list").innerHTML=(function(a){return a.filter(function(o){return o.pin}).concat(a.filter(function(o){return !o.pin}))})(sortByDist(rainAll())).map(function(o){return card(o,{sec:"deszcz"})}).join("");
   renderEvents(); renderShops(); renderFun(); renderAttr(); renderFood(); renderFavs(); renderStay(); renderBike(); szIdx=null; renderIdeas(); renderSearch(); mapAria();
 }
 /* Atrakcje */
@@ -177,8 +187,8 @@ function evCard(e){
     :'<span class="when soft">'+ic('calendar')+' '+esc(e.mies?T("usually")+MIESW[e.mies-1]:T("tbc"))+(L.ost?esc(T("last")+L.ost):'')+'</span>';
   return card(e,{sec:"imprezy",extra:when,tag:EVT[e.typ]?'<span class="tag">'+esc(EVT[e.typ])+'</span>':''});
 }
-/* bieżący miesiąc na końcu: te imprezy w tym roku już się odbyły (nadchodzące z datą są wyżej) */
-function monthDiff(m){var cm=new Date().getMonth()+1,d=(m-cm+12)%12;return d===0?12:d;}
+/* kalendarz zaczyna się od bieżącego miesiąca (imprezy bez daty „zwykle w …” mogą być jeszcze przed nami) */
+function monthDiff(m){var cm=new Date().getMonth()+1;return (m-cm+12)%12;}
 function renderEvents(){
   var types=["all"].concat(Object.keys(EVT).filter(function(k){return EVENTS.some(function(e){return e.typ===k})}));
   chipRow($("ev-chips"),types.map(function(k){return [k,k==="all"?T("allEv"):EVT[k]]}),evType,"t");
@@ -349,12 +359,14 @@ function szNow(){
   var d=new Date(),m=d.getMonth()+1,h=d.getHours(),out=[],seen={};
   function tag(t){if(!seen[t]&&szIndex().labels[t]){seen[t]=1;out.push({tag:t});}}
   function place(n,sec,extra){if(seen[n])return;var X=szIndex().items.filter(function(it){return it.o.n===n&&(!sec||it.sec===sec)})[0];if(X){seen[n]=1;out.push({it:X,extra:extra||""});}}
-  var S=SZ_SEASON[m===12||m<=2?"zima":m<=5?"wiosna":m<=8?"lato":"jesien"]; place(S.places[0]); /* baza eKajaki zawsze na początku */
-  if(WX&&WX.daily){var D=WX.daily;if(D.precipitation_probability_max[0]>=60)tag("deszcz");if(D.temperature_2m_max[0]>=25)tag("kapiel");if(D.temperature_2m_max[0]<=0)tag("zima");}
+  var S=SZ_SEASON[m===12||m<=2?"zima":m<=5?"wiosna":m<=8?"lato":"jesien"];
+  var mokro=!!(WX&&WX.daily&&WX.daily.precipitation_probability_max[0]>=60);
+  place(mokro?"Sauna fińska nad Jeziorem Jasień – eKajaki.pl":S.places[0]); /* baza eKajaki zawsze na początku; w deszczu sauna przed spływem */
+  if(WX&&WX.daily){var D=WX.daily;if(mokro)tag("deszcz");if(D.temperature_2m_max[0]>=25)tag("kapiel");if(D.temperature_2m_max[0]<=0)tag("zima");}
   var lim=new Date(d.getTime()+21*864e5),limISO=lim.getFullYear()+"-"+("0"+(lim.getMonth()+1)).slice(-2)+"-"+("0"+lim.getDate()).slice(-2);
   EVENTS.filter(function(e){return isNext(e)&&e.od<=limISO}).sort(function(a,b){return a.od<b.od?-1:1}).slice(0,2).forEach(function(e){place(e.n,"imprezy",fmtRange(e.od,e.do));});
   if(d.getDay()===0)tag("niedziela"); if(h>=17)tag("jedzenie");
-  S.tags.forEach(tag); S.places.slice(1).forEach(function(n){place(n)});
+  S.tags.forEach(tag); S.places.forEach(function(n){place(n)});
   return out.slice(0,7);}
 var SZ_NOWSUB={pl:{tag:"Temat",ev:"Impreza",pl:"Warto zobaczyć"},en:{tag:"Topic",ev:"Event",pl:"Worth a visit"},de:{tag:"Thema",ev:"Veranstaltung",pl:"Sehenswert"}};
 function nowChip(x){
@@ -432,7 +444,7 @@ function renderBike(){
     '<p class="small">'+esc(T("bikeNote"))+'</p>'+
     '<div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="'+esc(gm)+'">'+ic('route')+' '+esc(T("bikeNav"))+'</a>'+
     '<a class="btn" href="'+esc(g+R.gpx)+'" download>'+ic('pin')+' GPX</a>'+
-    '<a class="btn" target="_blank" rel="noopener" href="https://kaszubskierowery.pl/?utm_source=przewodnik&utm_medium=web&utm_campaign=rower-bytow">'+ic('bike')+' '+esc(T("bikeRent"))+'</a></div>';
+    '<a class="btn" target="_blank" rel="noopener" href="https://kaszubskierowery.pl/?utm_source=przewodnik&utm_medium=referral&utm_campaign=przewodnik-lupawsko">'+ic('bike')+' '+esc(T("bikeRent"))+'</a></div>';
   if(bikeMap){bikeMap.remove();bikeMap=null;}
   if(typeof L==="undefined"){$("bikemap").innerHTML='<p class="empty">'+esc(T("mapNet"))+'</p>';return;}
   var el=$("bikemap");
@@ -524,7 +536,7 @@ function mfsCats(){return [
 var MFS_ICO={noclegi:"stay",imprezy:"events",info:"info"};
 function mfsLabel(k){if(k==="noclegi")return LANG==="en"?"Stay":LANG==="de"?"Unterkunft":"Noclegi";if(k==="paliwo")return LANG==="en"?"Fuel":LANG==="de"?"Tanken":"Paliwo";if(k==="info")return mft("info");
   var nb=document.querySelector('nav.tabs [data-go="'+k+'"] [data-i18n]');return nb?nb.textContent:k;}
-var mapFS=null,mfsOn={},mfsGroups={},mfsImg=null,mfsMe=null,mfsCircle=null;
+var mapFS=null,mfsOn={},mfsGroups={},mfsImg=null,mfsMe=null,mfsCircle=null,mfsWatch=null;
 function mfsPin(name,color){return L.divIcon({className:"poi",html:'<span class="poi-pin" style="--c:'+color+'"><span class="poi-ic">'+(window.ICONS[name]||window.ICONS.pin||"")+'</span></span>',iconSize:[28,32],iconAnchor:[14,31],popupAnchor:[0,-28],tooltipAnchor:[14,-14]});}
 function mfsItems(){var out=[];mfsCats().forEach(function(c){(c[2]||[]).forEach(function(o){if(o.ll&&!o.ukryty)out.push({cat:c[0],col:c[1],view:c[3],o:o});});});return out;}
 function mfsGo(x){
@@ -589,7 +601,10 @@ function openMapFS(){
       L.DomEvent.on(a,"click",function(){mapFS.fitBounds(MAP_DET_B,{padding:[10,10]});});
       L.DomEvent.on(b,"click",function(){b.classList.add("busy");getPos(function(ll,acc){b.classList.remove("busy");
         if(mfsMe)mfsMe.setLatLng(ll);else mfsMe=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#2a74c0",fillOpacity:1}).bindTooltip(T("here")).addTo(mapFS);
-        mapFS.flyTo(ll,Math.max(mapFS.getZoom(),13));mfsNear(ll);},function(m){b.classList.remove("busy");alert(m);});});
+        mapFS.flyTo(ll,Math.max(mapFS.getZoom(),13));mfsNear(ll);
+        /* kropka idzie za gościem, dopóki mapa jest otwarta (zamknięcie mapy wyłącza śledzenie – bateria) */
+        if(mfsWatch==null&&navigator.geolocation.watchPosition)mfsWatch=navigator.geolocation.watchPosition(function(p){if(mfsMe)mfsMe.setLatLng([p.coords.latitude,p.coords.longitude]);},function(){},{enableHighAccuracy:true,maximumAge:5000});
+        },function(m){b.classList.remove("busy");alert(m);});});
       return w;}});
     new Ctl().addTo(mapFS);
     setTimeout(function(){mapFS.invalidateSize();var cz=mapFS.getBoundsZoom(MAP_IMG_B,true);mapFS.setView([54.235,17.53],Math.min(Math.max(cz,10.5),12.5));},60);
@@ -601,6 +616,7 @@ function openMapFS(){
 function closeMapFS(fromPop){
   var ov=$("mapfs"); if(!ov||ov.hidden)return;
   ov.hidden=true; document.documentElement.classList.remove("noscroll");
+  if(mfsWatch!=null){try{navigator.geolocation.clearWatch(mfsWatch);}catch(e){}mfsWatch=null;}
   if(!fromPop){try{if(history.state&&history.state.mapfs)history.back();}catch(e){}}
   var b=document.querySelector("[data-mapfs]"); if(b)b.focus({preventScroll:true});
 }
