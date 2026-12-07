@@ -629,15 +629,41 @@ function closeMapFS(fromPop){
   if(!fromPop){try{if(history.state&&history.state.mapfs)history.back();}catch(e){}}
   var b=document.querySelector("[data-mapfs]"); if(b)b.focus({preventScroll:true});
 }
+/* Mapa do chodzenia (wektorowa, 20 x 20 km) pod przyciskiem "Mapa" w dolnym menu.
+   Na razie tylko po wejściu z ?mapa=nowa (zapamiętane w telefonie); ?mapa=stara wraca do mapy regionu. */
+var MAPAW_T={pl:{t:"Mapa okolicy",r:"Cały region"},en:{t:"Area map",r:"Whole region"},de:{t:"Umgebungskarte",r:"Ganze Region"}};
+function mapaNowa(){try{var m=(location.search.match(/[?&]mapa=(nowa|stara)/)||[])[1];if(m)localStorage.setItem("mapa",m);return localStorage.getItem("mapa")==="nowa";}catch(e){return false;}}
+mapaNowa();
+function openMapaW(){
+  zlicz("mapa","chodzenie");
+  var t=MAPAW_T[LANG]||MAPAW_T.pl, ov=$("mapaw");
+  if(!ov){document.body.insertAdjacentHTML("beforeend",'<div id="mapaw" class="bikefs" role="dialog" aria-modal="true" aria-labelledby="mapaw-t">'+
+    '<div class="bikefs-bar"><b id="mapaw-t"></b><span><button class="btn" data-mapawreg></button> <button class="btn" data-mapawclose></button></span></div>'+
+    '<iframe id="mapaw-f" title="" allow="geolocation" style="flex:1;width:100%;border:0;display:block"></iframe></div>');ov=$("mapaw");}
+  $("mapaw-t").innerHTML=ic('map')+' '+esc(t.t); $("mapaw-f").title=t.t;
+  ov.querySelector("[data-mapawreg]").textContent=t.r; ov.querySelector("[data-mapawclose]").innerHTML='✕ '+esc(mft("c"));
+  if(!$("mapaw-f").getAttribute("src"))$("mapaw-f").src="mapa-proba/?w=1";
+  ov.hidden=false; document.documentElement.classList.add("noscroll");
+  try{history.pushState({mapaw:1},"");}catch(e){}
+  ov.querySelector("[data-mapawclose]").focus();
+}
+function closeMapaW(fromPop){
+  var ov=$("mapaw"); if(!ov||ov.hidden)return;
+  ov.hidden=true; document.documentElement.classList.remove("noscroll");
+  if(!fromPop){try{if(history.state&&history.state.mapaw)history.back();}catch(e){}}
+}
 document.addEventListener("click",function(e){
+  if(e.target.closest("[data-mapawclose]")){e.preventDefault();closeMapaW();return;}
+  if(e.target.closest("[data-mapawreg]")){e.preventDefault();closeMapaW();setTimeout(openMapFS,80);return;}
+  if(e.target.closest("[data-mapfs].m5")&&mapaNowa()){e.preventDefault();openMapaW();return;}
   if(e.target.closest("[data-mapfs]")){e.preventDefault();openMapFS();return;}
   if(e.target.closest("[data-mapclose]")){e.preventDefault();closeMapFS();return;}
   var c=e.target.closest("[data-mfsc]");if(c){mfsOn[c.dataset.mfsc]=!mfsOn[c.dataset.mfsc];mfsChips();mfsDraw();return;}
   if(e.target.closest("[data-mfsx]")){$("mfs-sheet").hidden=true;if(mfsCircle){mapFS.removeLayer(mfsCircle);mfsCircle=null;}if(mfsDot){mapFS.removeLayer(mfsDot);mfsDot=null;}if(mfsPins)mfsPins.clearLayers();mfsLast=null;$("mfs-hint").hidden=false;return;}
   var r=e.target.closest("[data-mfsi]");if(r){var x=MFS_CUR[+r.dataset.mfsi];if(x)mfsGo(x);}
 });
-window.addEventListener("popstate",function(){closeMapFS(true);});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMapFS();});
+window.addEventListener("popstate",function(){closeMapFS(true);closeMapaW(true);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeMapFS();closeMapaW();}});
 function mapAria(){var b=document.querySelector("[data-mapfs]");if(b)b.setAttribute("aria-label",mft("aria"));}
 
 

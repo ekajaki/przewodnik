@@ -62,6 +62,9 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 <script src="basemaps.js"></script>
 <script type="module">
 const POLE = [17.58905, 54.2755];
+// Otwarta w aplikacji przewodnika (?w=1): bez własnego paska tytułu, odnośniki wychodzą z ramki.
+const W_APCE = /[?&]w=1/.test(location.search);
+if (W_APCE) { document.getElementById("pasek").style.display = "none"; document.getElementById("info").style.top = "60px"; document.getElementById("k-o").target = "_top"; }
 const BAZA = new URL(".", location.href).href;
 function blad(e) { document.getElementById("blad").style.display = "flex"; console.error(e); }
 try {
