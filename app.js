@@ -1055,3 +1055,5 @@ function updBar(){var b=$("netbar");if(!b||!b.hidden)return;var t={pl:["Jest now
   b.innerHTML='<span>'+esc(t[0])+'</span> <button type="button" onclick="location.reload()" style="margin-left:8px;font:700 .85rem var(--sans);border:0;border-radius:99px;padding:6px 14px;background:#fff;color:#0f2a52;cursor:pointer">'+esc(t[1])+'</button>';b.style.background="#0f2a52";b.hidden=false;}
 renderOffline();netBar();renderMsze();langHint();
 })();
+/* biblioteka map doczytuje się po treści (pierwsze wejście na słabym łączu): gdy dojdzie, dorysuj mapy, które na nią czekały */
+window.__mapyGotowe=function(){try{renderBike();var m=$("map");if(m&&m.querySelector(".empty")){m.innerHTML="";initMap();}}catch(e){}};
