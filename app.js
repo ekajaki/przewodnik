@@ -100,6 +100,7 @@ function card(o0,opts){
   if(o0.acc)tags.unshift('<span class="tag acc acc-'+o0.acc+'">'+ic(o0.acc==="zakaz"?"warn":"key")+' '+esc(T("acc_"+o0.acc))+'</span>');
   if(tags.length)h+='<div class="tags">'+tags.join("")+'</div>';
   if(o.d)h+='<p>'+esc(o.d)+(o._onlyPl&&T("onlyPl")?' <span class="small">'+esc(T("onlyPl"))+'</span>':'')+'</p>';
+  h+=gospRow((window.GOSP||{}).karty,o0._orig||o0.n);
   var li=[];
   if(o.adr)li.push('<li><b>'+esc(T("adr"))+'</b> '+esc(o.adr)+'</li>');
   if(o.h)li.push('<li><b>'+esc(T("hrs"))+'</b> '+esc(o.h)+'</li>');
@@ -115,7 +116,13 @@ function card(o0,opts){
   if(!opts.noReport)h+='<a class="report" href="mailto:info@ekajaki.pl?subject='+encodeURIComponent(T("repS")+o0.n)+'&body='+encodeURIComponent(T("repB"))+'">'+esc(T("rep"))+'</a>';
   return h+'</article>';
 }
-function planCard(p0,rain){var p=loc(p0);return '<div class="card plan'+(rain?' rain':'')+'"><h3>'+ic(p0.ico||'')+' '+esc(p.t)+'</h3><ol>'+(p.steps||[]).map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ol></div>';}
+/* wiersz „U gospodarzy”: własna usługa tam, gdzie opis sam do niej prowadzi (dane: window.GOSP) */
+function gospRow(mapa,nazwa){
+  var G=window.GOSP, k=G&&mapa&&mapa[nazwa], w=k&&G.wiersze[k]; if(!w)return "";
+  var u=linkWl(w.l);
+  return '<a class="gosp" target="_blank" rel="noopener" href="'+esc(u)+'"><b>'+esc(T("hostsH"))+'</b><span>'+esc(w[LANG]||w.pl)+'</span></a>';
+}
+function planCard(p0,rain){var p=loc(p0);return '<div class="card plan'+(rain?' rain':'')+'"><h3>'+ic(p0.ico||'')+' '+esc(p.t)+'</h3><ol>'+(p.steps||[]).map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ol>'+gospRow((window.GOSP||{}).plany,p0._orig||p0.t)+'</div>';}
 function chipRow(el,items,cur,attr){el.innerHTML=items.map(function(c){return '<button class="chip'+(c[0]===cur?" on":"")+'" data-'+attr+'="'+c[0]+'" aria-pressed="'+(c[0]===cur)+'">'+(c[2]?ic(c[2])+' ':'')+esc(c[1])+'</button>'}).join("");}
 
 /* „Gdy pada”: lista deszczowa + kryte obiekty z Rozrywki (tag deszcz), bez powtórzeń */
