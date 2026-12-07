@@ -910,12 +910,15 @@ function applyRows(rows){
 }
 function loadDb(){
   var CK="przewodnik.wpisy.cache", cached=store(CK); if(cached)applyRows(cached);
+  /* pierwsze wejście (brak kopii w telefonie): ukrycia z pliku od razu, nie dopiero po błędzie bazy –
+     inaczej pozycje ukryte w panelu widać, dopóki baza nie odpowie; odpowiedź bazy i tak je nadpisze */
+  var zBazy=false;
+  if(!cached)fetch("ukryte.json").then(function(r){return r.json()}).then(function(u){if(!zBazy&&Array.isArray(u))applyRows(u);}).catch(function(){});
   var c=dbCfg(); if(!c)return;
   fetch(c.url.replace(/\/+$/,"")+"/rest/v1/przewodnik_wpisy?select=*&order=kolejnosc.asc,created_at.asc",{headers:{apikey:c.key,Authorization:"Bearer "+c.key}})
    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-   .then(function(rows){store(CK,rows);applyRows(rows);})
-   .catch(function(){ /* baza niedostępna i brak kopii w telefonie: przynajmniej ukrycia z pliku (tools/build-miejsca.js) */
-     if(!cached)fetch("ukryte.json").then(function(r){return r.json()}).then(function(u){if(Array.isArray(u))applyRows(u);}).catch(function(){});});
+   .then(function(rows){zBazy=true;store(CK,rows);applyRows(rows);})
+   .catch(function(){});
 }
 
 /* ---------- Nawigacja zakładek, deep linki, dostępność ---------- */
