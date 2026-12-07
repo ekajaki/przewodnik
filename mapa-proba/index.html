@@ -16,6 +16,17 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 #dol button{min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#10294f;color:#fff;font:600 .9rem system-ui,sans-serif;box-shadow:0 4px 14px -6px rgba(15,35,66,.6)}
 #dol button.j{background:#fff;color:#10294f}
 #leg{position:absolute;right:8px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:5;background:rgba(255,255,255,.94);border-radius:12px;padding:8px 10px;font-size:.78rem;box-shadow:0 4px 18px -8px rgba(15,35,66,.5)}
+#leg summary{font-weight:600;cursor:pointer;list-style:none;min-height:28px;display:flex;align-items:center}
+#leg summary::-webkit-details-marker{display:none}
+#leg b.k{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(16,41,79,.35);margin:0 7px}
+#karta{position:absolute;left:8px;right:8px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:7;display:none;background:#fff;border-radius:14px;padding:12px 44px 12px 14px;box-shadow:0 8px 28px -8px rgba(15,35,66,.6)}
+#karta .g{font-size:.78rem;color:#4b5d78;display:flex;align-items:center;gap:6px}
+#karta .g i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#karta h2{margin:2px 0;font-size:1.02rem}
+#karta p{margin:0 0 10px;font-size:.85rem;color:#4b5d78}
+#karta a{margin-top:6px;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:#10294f;color:#fff;font-weight:600;font-size:.9rem;text-decoration:none;margin-right:8px}
+#karta a.j{background:#eef1f6;color:#10294f}
+#karta button{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;font-size:1.5rem;color:#4b5d78}
 #leg div{display:flex;align-items:center;gap:8px;margin:2px 0}
 #leg i{display:inline-block;width:26px;height:0;border-top:3px solid}
 #blad{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:24px;background:#f6f4ee;text-align:center}
@@ -24,7 +35,7 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 #b-ja svg{width:24px;height:24px;vertical-align:middle;fill:none;stroke:#10294f;stroke-width:2}
 #b-ja.on svg{stroke:#1a73e8}
 .ja{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35),0 2px 6px rgba(0,0,0,.4)}
-.dom{width:30px;height:30px;border-radius:50%;background:#f2c230;border:3px solid #10294f;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.dom{pointer-events:none;width:24px;height:24px;border-radius:50%;background:#f2c230;border:3px solid #10294f;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -33,12 +44,19 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 <button id="b-ja" aria-label="Tu jestem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="#10294f"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 <div id="info" role="status"></div>
 <div id="dol"><button id="b-pole">Pole namiotowe</button><button id="b-okolica" class="j">Cała okolica</button></div>
-<div id="leg">
+<details id="leg"><summary>Legenda</summary>
+  <div><b class="k" style="background:#2f7d4f"></b>co zobaczyć</div>
+  <div><b class="k" style="background:#e07b1a"></b>co robić</div>
+  <div><b class="k" style="background:#c8402f"></b>gdzie zjeść</div>
+  <div><b class="k" style="background:#7a4fb3"></b>nocleg</div>
+  <div><b class="k" style="background:#4b6a8a"></b>sklep, paliwo</div>
+  <div><i style="border-color:#1a73e8;border-top-style:dashed"></i>trasa rowerowa</div>
   <div><i style="border-color:#8a5a2b"></i>droga leśna</div>
   <div><i style="border-color:#8a5a2b;border-top-style:dashed"></i>ścieżka</div>
   <div><i style="border-color:#5b4636;border-top-width:4px"></i>pomost</div>
   <div><i style="border-color:#2f7d4f;border-top-style:dashed;border-top-width:2px"></i>rezerwat</div>
-</div>
+</details>
+<div id="karta"><button id="k-x" aria-label="Zamknij">×</button><div class="g"><i id="k-i"></i><span id="k-g"></span></div><h2 id="k-n"></h2><p id="k-p"></p><a id="k-o">Opis miejsca</a><a id="k-d" class="j" target="_blank" rel="noopener">Prowadź</a><a id="k-w" class="j" href="#" style="display:none"></a></div>
 <div id="blad"><p><b>Ta przeglądarka nie potrafi narysować mapy.</b><br>Napisz nam, na jakim telefonie to widzisz.</p></div>
 <script src="pmtiles.js"></script>
 <script src="basemaps.js"></script>
@@ -139,6 +157,44 @@ try {
   new ml.Marker({ element: dom }).setLngLat(POLE).addTo(map);
   document.getElementById("b-pole").onclick = () => map.flyTo({ center: POLE, zoom: 15.5 });
   document.getElementById("b-okolica").onclick = () => map.flyTo({ center: POLE, zoom: 12.2 });
+  // Punkty i trasy przewodnika (plik robi tools/mapa-punkty.js).
+  const GR = { zobacz: ["#2f7d4f", "Co zobaczyć"], rob: ["#e07b1a", "Co robić"], jedz: ["#c8402f", "Gdzie zjeść"], spij: ["#7a4fb3", "Nocleg"], sklep: ["#4b6a8a", "Sklep, paliwo"], info: ["#1a73e8", "Informacja"] };
+  const KOLOR = ["match", ["get", "g"]]; for (const k in GR) KOLOR.push(k, GR[k][0]); KOLOR.push("#10294f");
+  const karta = document.getElementById("karta");
+  function zamknij() { karta.style.display = "none"; }
+  document.getElementById("k-x").onclick = zamknij;
+  map.on("load", async () => {
+    try {
+      const d = await (await fetch(BAZA + "dane-mapy.json")).json();
+      map.addSource("trasy", { type: "geojson", data: d.trasy });
+      map.addSource("punkty", { type: "geojson", data: d.punkty });
+      map.addLayer({ id: "trasy_tlo", type: "line", source: "trasy", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 5, "line-opacity": .8 } });
+      map.addLayer({ id: "trasy", type: "line", source: "trasy", paint: { "line-color": "#1a73e8", "line-width": 2.6, "line-dasharray": [2.5, 1.5] } });
+      map.addLayer({ id: "punkty", type: "circle", source: "punkty",
+        paint: { "circle-color": KOLOR, "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 14, 7.5, 17, 10], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
+      map.addLayer({ id: "punkty_nazwy", type: "symbol", source: "punkty", minzoom: 13.2,
+        layout: { "text-field": ["get", "n"], "text-font": ["Noto Sans Medium"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-max-width": 9, "text-optional": true },
+        paint: { "text-color": "#10294f", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
+      map.on("click", (e) => {
+        const widziane = {}, fs = map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: ["punkty"] })
+          .filter((f) => !widziane[f.properties.s] && (widziane[f.properties.s] = 1));
+        if (!fs.length) { zamknij(); return; }
+        // W jednym miejscu bywa kilka kart (np. usługi gospodarzy na polu) — przycisk przewija kolejne.
+        let i = 0; const kw = document.getElementById("k-w");
+        const pokaz = () => {
+          const w = fs[i].properties, c = fs[i].geometry.coordinates, g = GR[w.g] || ["#10294f", ""];
+          document.getElementById("k-i").style.background = g[0]; document.getElementById("k-g").textContent = g[1];
+          document.getElementById("k-n").textContent = w.n; document.getElementById("k-p").textContent = w.p;
+          document.getElementById("k-o").href = "../miejsca/" + w.s + ".html";
+          document.getElementById("k-d").href = "https://www.google.com/maps/dir/?api=1&destination=" + c[1] + "," + c[0];
+          kw.style.display = fs.length > 1 ? "inline-flex" : "none"; kw.textContent = "Następne (" + (i + 1) + " z " + fs.length + ")";
+        };
+        kw.onclick = (ev) => { ev.preventDefault(); i = (i + 1) % fs.length; pokaz(); };
+        pokaz();
+        karta.style.display = "block";
+      });
+    } catch (e) { console.warn("punkty:", e); }
+  });
   map.on("error", (e) => console.warn("mapa:", e && e.error ? e.error.message : e));
 } catch (e) { blad(e); }
 </script>
