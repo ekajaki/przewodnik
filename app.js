@@ -144,15 +144,17 @@ function renderStatic(){
 }
 /* Atrakcje */
 var cat="all", query="";
+/* „Dojdę pieszo”: do 5 km od bazy (albo od pozycji gościa) – tyle, ile karta pokazuje z czasem dojścia */
+function pieszoOk(o){var d=dOf(o);return d!=null&&d<=5&&!/^Wrak kutra/.test(o._orig||o.n);} /* wrak leży na wodzie */
 function filtered(){
   var q=norm(query);
   return sortByDist(ATTR).filter(function(o){
-    var d=dOf(o), okC=cat==="all"||(cat==="blisko"?(d!=null&&d<=10):(o.c||[]).indexOf(cat)>=0);
+    var d=dOf(o), okC=cat==="all"||(cat==="pieszo"?pieszoOk(o):cat==="blisko"?(d!=null&&d<=10):(o.c||[]).indexOf(cat)>=0);
     var L=loc(o); return okC&&(!q||norm(o.n+" "+o.p+" "+o.d+" "+L.n+" "+L.d).indexOf(q)>=0);
   });
 }
 function renderAttr(){
-  chipRow($("cat-chips"),[["all",T("all")],["przyroda",CATN.przyroda],["woda",CATN.woda],["zabytki",CATN.zabytki],["nietypowe",CATN.nietypowe],["blisko",T("near10")]],cat,"cat");
+  chipRow($("cat-chips"),[["all",T("all")],["pieszo",T("walkChip")],["przyroda",CATN.przyroda],["woda",CATN.woda],["zabytki",CATN.zabytki],["nietypowe",CATN.nietypowe],["blisko",T("near10")]],cat,"cat");
   var f=filtered();
   if(!f.length){$("attr-list").innerHTML='<p class="empty">'+esc(T("none"))+'</p>';}
   else if(cat==="all"&&!query&&!ORIGIN_ME){
@@ -170,8 +172,8 @@ $("q").addEventListener("input",function(e){query=e.target.value.trim();renderAt
 /* Jedzenie */
 var foodCat="all";
 function renderFood(){
-  chipRow($("food-chips"),[["all",T("all")],["blisko",T("nearLup")],["bytow",T("bytow")]],foodCat,"cat");
-  var f=sortByDist(FOOD).filter(function(o){return foodCat==="all"||(o.c||[]).indexOf(foodCat)>=0});
+  chipRow($("food-chips"),[["all",T("all")]].concat(FOOD.some(pieszoOk)?[["pieszo",T("walkChip")]]:[],[["blisko",T("nearLup")],["bytow",T("bytow")]]),foodCat,"cat");
+  var f=sortByDist(FOOD).filter(function(o){return foodCat==="all"||(foodCat==="pieszo"?pieszoOk(o):(o.c||[]).indexOf(foodCat)>=0)});
   $("food-list").innerHTML=f.map(function(o){return card(o,{sec:"jedzenie"})}).join("");
 }
 $("food-chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;foodCat=b.dataset.cat;renderFood();});
