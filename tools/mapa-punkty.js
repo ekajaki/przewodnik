@@ -11,6 +11,9 @@ const ctx = { console, navigator: { language: "pl", languages: ["pl"] }, locatio
 ctx.window = ctx; ctx.self = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "dane.js"), "utf8") + "\n;this.__D={ATTR:ATTR,FUN:FUN,FOOD:FOOD,SLEEP:SLEEP,IT:IT,RAIN:RAIN,SHOPS:SHOPS,FUEL:FUEL,TRASA_ROWER:TRASA_ROWER};", ctx, { filename: "dane.js" });
 const D = ctx.__D;
+/* nazwy po angielsku i niemiecku (te same, co w przewodniku) */
+vm.runInContext(fs.readFileSync(path.join(ROOT, "i18n-dane.js"), "utf8"), ctx, { filename: "i18n-dane.js" });
+const TL = ctx.DANE_I18N || {};
 function norm(s) { return String(s || "").toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60); }
 const GRUPY = [["ATTR", "zobacz"], ["FUN", "rob"], ["RAIN", "rob"], ["FOOD", "jedz"], ["SLEEP", "spij"], ["IT", "info"], ["SHOPS", "sklep"], ["FUEL", "sklep"]];
@@ -20,7 +23,9 @@ for (const [lista, g] of GRUPY) for (const o of D[lista] || []) {
   const s = slug(o.n); if (bylo.has(s)) continue;
   if (!fs.existsSync(path.join(ROOT, "miejsca", s + ".html"))) { bezStrony++; continue; }
   bylo.add(s);
-  punkty.push({ type: "Feature", properties: { n: o.n, p: o.p || "", g: g, s: s }, geometry: { type: "Point", coordinates: [o.ll[1], o.ll[0]] } });
+  const w = { n: o.n, p: o.p || "", g: g, s: s };
+  for (const j of ["en", "de"]) { const t = (TL[j] || {})[o.n]; if (t && t.n) w["n_" + j] = t.n; if (t && t.p) w["p_" + j] = t.p; }
+  punkty.push({ type: "Feature", properties: w, geometry: { type: "Point", coordinates: [o.ll[1], o.ll[0]] } });
 }
 const trasy = [];
 const R = D.TRASA_ROWER;

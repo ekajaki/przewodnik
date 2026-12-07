@@ -665,7 +665,7 @@ function openMapaW(){
     '<iframe id="mapaw-f" title="" allow="geolocation" style="flex:1;width:100%;border:0;display:block"></iframe></div>');ov=$("mapaw");}
   $("mapaw-t").innerHTML=ic('map')+' '+esc(t.t); $("mapaw-f").title=t.t;
   ov.querySelector("[data-mapawreg]").textContent=t.r; ov.querySelector("[data-mapawclose]").innerHTML='✕ '+esc(mft("c"));
-  if(!$("mapaw-f").getAttribute("src"))$("mapaw-f").src="mapa-proba/?w=1";
+  var adr="mapa-proba/?w=1&l="+LANG; if($("mapaw-f").getAttribute("src")!==adr)$("mapaw-f").src=adr;
   ov.hidden=false; document.documentElement.classList.add("noscroll");
   try{history.pushState({mapaw:1},"");}catch(e){}
   ov.querySelector("[data-mapawclose]").focus();
