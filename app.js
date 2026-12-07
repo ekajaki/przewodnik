@@ -856,11 +856,19 @@ function loadDb(){
 
 /* ---------- Nawigacja zakładek, deep linki, dostępność ---------- */
 var VIEWS=["start","atrakcje","rozrywka","jedzenie","imprezy","sklepy","deszcz","info"];
+/* Menu 5 pozycji (R-470): „Więcej” otwiera arkusz z działami, których nie ma w menu */
+var MORE5=["rozrywka","imprezy","sklepy","deszcz","info"];
+function moreSheet(on){var sh=$("more-sheet"),b=document.querySelector("nav.tabs [data-more]");if(!sh||!b)return;sh.hidden=!on;b.setAttribute("aria-expanded",on?"true":"false");}
+document.addEventListener("click",function(e){var sh=$("more-sheet");if(!sh)return;
+  if(e.target.closest("[data-more]")){e.preventDefault();moreSheet(sh.hidden);return;}
+  if(!sh.hidden&&!e.target.closest("#more-sheet"))moreSheet(false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")moreSheet(false);});
 function go(hash,focus){
   var parts=String(hash||"").split("/"), v=parts[0], id=parts[1];
   if(VIEWS.indexOf(v)<0)v="start";
   VIEWS.forEach(function(x){$("v-"+x).classList.toggle("on",x===v)});
-  document.querySelectorAll("nav.tabs button").forEach(function(b){var on=b.dataset.go===v;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  document.querySelectorAll("nav.tabs button").forEach(function(b){var on=b.dataset.go===v||(b.hasAttribute("data-more")&&MORE5.indexOf(v)>=0);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  moreSheet(false);
   if(id){var el=$("v-"+v).querySelector('[data-id="'+id.replace(/[^a-z0-9-]/g,"")+'"]'); if(el){el.scrollIntoView({block:el.offsetHeight>innerHeight*0.8?"start":"center"});el.classList.add("hl");setTimeout(function(){el.classList.remove("hl")},2500);return;}}
   window.scrollTo(0,0);
   if(focus){var h=$("v-"+v).querySelector("h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}}

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
+<script>try{var m=(location.search.match(/[?&]menu=(5|8)/)||[])[1];if(m)localStorage.setItem("menu",m);if(localStorage.getItem("menu")==="5")document.documentElement.className+=" menu5";}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Łupawsko i okolice – przewodnik</title>
@@ -27,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20261207d">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261207e">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -473,6 +474,17 @@ html,body{overflow-x:clip}
 #v-info>.card.sos{grid-column:1/-1}
 .zone,.month,.szg{margin-top:26px}
 }
+/* Menu 5 pozycji (R-470) — włączane klasą menu5 na <html>; bez niej nic się nie zmienia */
+nav.tabs .m5,.more-sheet{display:none}
+.menu5 nav.tabs .m5{display:flex}
+.menu5 nav.tabs button[data-go="rozrywka"],.menu5 nav.tabs button[data-go="imprezy"],.menu5 nav.tabs button[data-go="sklepy"],.menu5 nav.tabs button[data-go="deszcz"],.menu5 nav.tabs button[data-go="info"]{display:none}
+.menu5 nav.tabs button{font-size:.78rem;letter-spacing:0;min-height:64px;gap:4px}
+.menu5 nav.tabs .i{width:56px;height:32px}
+.menu5 nav.tabs .i .ic svg{width:25px;height:25px}
+.menu5 .more-sheet:not([hidden]){display:block;position:fixed;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:1001;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 40px -10px rgba(15,35,66,.45);padding:6px 14px;max-width:520px;margin:0 auto}
+.more-sheet a{display:flex;align-items:center;gap:14px;min-height:54px;color:var(--ink);text-decoration:none;font:600 1.02rem var(--sans);border-top:1px solid var(--line)}
+.more-sheet a:first-child{border-top:0}
+.more-sheet a .ic{color:var(--blue);flex:0 0 26px}.more-sheet a .ic svg{width:26px;height:26px}
 </style>
 <script>
 /* Koncepcja D: ogranicznik zapytań pogody (Open-Meteo) – najwyżej 1 próba na 20 min, błąd HTTP nie psuje widoku. */
@@ -743,19 +755,28 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
     <button data-go="sklepy"><span class="i"><i data-ic="shops"></i></span><span data-i18n="nav.sklepy">Sklepy</span></button>
     <button data-go="deszcz"><span class="i"><i data-ic="rain"></i></span><span data-i18n="nav.deszcz">Deszcz</span></button>
     <button data-go="info"><span class="i"><i data-ic="info"></i></span><span data-i18n="nav.info">Info</span></button>
+    <button data-mapfs class="m5"><span class="i"><i data-ic="map"></i></span><span data-i18n="nav.mapa">Mapa</span></button>
+    <button data-more class="m5" aria-expanded="false" aria-controls="more-sheet"><span class="i"><i data-ic="more"></i></span><span data-i18n="nav.wiecej">Więcej</span></button>
   </div>
 </nav>
+<div id="more-sheet" class="more-sheet" hidden>
+  <a href="#rozrywka" data-go="rozrywka"><i data-ic="fun"></i><span data-i18n="nav.rozrywka">Rozrywka</span></a>
+  <a href="#imprezy" data-go="imprezy"><i data-ic="events"></i><span data-i18n="nav.imprezy">Imprezy</span></a>
+  <a href="#sklepy" data-go="sklepy"><i data-ic="shops"></i><span data-i18n="more.sklepy">Sklepy i paliwo</span></a>
+  <a href="#deszcz" data-go="deszcz"><i data-ic="rain"></i><span data-i18n="more.deszcz">Gdy pada</span></a>
+  <a href="#info" data-go="info"><i data-ic="info"></i><span data-i18n="more.info">Informacje praktyczne</span></a>
+</div>
 
-<script src="vendor/leaflet.js?v=20261207d"></script>
-<script src="config.js?v=20261207d"></script>
-<script src="dane.js?v=20261207d"></script>
-<script src="icons.js?v=20261207d"></script>
-<script src="foto/foto.js?v=20261207d" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20261207d"></script>
-<script>window.PRZ_V="20261207d";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261207d"><\/script>');</script>
-<script src="szukaj-dane.js?v=20261207d"></script>
-<script src="drogi.js?v=20261207d" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20261207d"></script>
+<script src="vendor/leaflet.js?v=20261207e"></script>
+<script src="config.js?v=20261207e"></script>
+<script src="dane.js?v=20261207e"></script>
+<script src="icons.js?v=20261207e"></script>
+<script src="foto/foto.js?v=20261207e" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20261207e"></script>
+<script>window.PRZ_V="20261207e";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261207e"><\/script>');</script>
+<script src="szukaj-dane.js?v=20261207e"></script>
+<script src="drogi.js?v=20261207e" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20261207e"></script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){
