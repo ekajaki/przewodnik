@@ -685,6 +685,22 @@ window.FOTO={
   "src": "rozrywka-palac-runowo.jpg",
   "credit": "Fot. Marek Zapart, CC BY-SA 4.0, Wikimedia Commons"
  },
+ "Łeba – plaże A, B i C": {
+  "src": "rozrywka-leba-plaze.jpg",
+  "credit": "Fot. Henryk Bielamowicz, CC BY-SA 4.0, Wikimedia Commons"
+ },
+ "Łeba – port i falochron zachodni": {
+  "src": "atrakcje-leba-port.jpg",
+  "credit": "Fot. Henryk Bielamowicz, CC BY-SA 4.0, Wikimedia Commons"
+ },
+ "Łeba – parking w Rąbce i wejście na Wydmę Łącką": {
+  "src": "atrakcje-leba-rabka-dojazd.jpg",
+  "credit": "Fot. Grzegorz W. Tężycki, CC BY-SA 4.0, Wikimedia Commons"
+ },
+ "Rowy – plaże i port przy ujściu Łupawy": {
+  "src": "atrakcje-rowy-port.jpg",
+  "credit": "Fot. Henryk Bielamowicz, CC BY-SA 4.0, Wikimedia Commons"
+ },
  "Plaża wschodnia w Ustce": {
   "src": "rozrywka-plaza-wschodnia-ustka.jpg",
   "credit": "Fot. Klapka paradaja, CC BY-SA 4.0, Wikimedia Commons"
