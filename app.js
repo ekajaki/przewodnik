@@ -288,7 +288,7 @@ function wordHit(t,w){ /* 2 = pełne/odmiana, 1 = literówka, 0 = brak */
   if(t.length>=5&&lev1(t,w,t.length>=8?2:1)<=(t.length>=8?2:1))return 1; return 0;}
 /* dopowiedzenia słownika: słowa, które inaczej łapią zły temat (pieszy ≠ pies) */
 var SZ_WORDS_EXTRA={pieszy:"spacer",piesza:"spacer",piesze:"spacer",pieszo:"spacer",pieszych:"spacer",msza:"kosciol",mszy:"kosciol",msze:"kosciol",nabozenstwo:"kosciol"};
-/* ogólne tematy, przy których „Poleca gospodarz” nie wskakuje na górę */
+/* ogólne tematy, przy których „Poleca eKajaki” nie wskakuje na górę */
 var SZ_HOST_TAGS={"Sauna fińska nad Jeziorem Jasień – eKajaki.pl":{wieczor:1,zima:1}};
 var SZ_HOST_SKIP={aktywnie:1,sport:1,wieczor:1,nietypowe:1,lokalne:1,zima:1};
 var SZ_STOP_EXTRA=["godziny","godzina","otwarcia","robic","zrobic","jechac","pojechac","isc","pojsc","mozna","fajne","fajnego","fahren","tun","unternehmen","gibt","es","kann","man","things","thing","stuff","nice","fun stuff"];
@@ -374,7 +374,7 @@ function szSearch(q){
   /* kolejność grup = kolejność najlepszego wyniku w grupie; wynik płaski w tej samej kolejności co na ekranie */
   var gOrd=[];res.forEach(function(it){if(!it.host&&gOrd.indexOf(it.sec)<0)gOrd.push(it.sec);});res.forEach(function(it){if(gOrd.indexOf(it.sec)<0)gOrd.push(it.sec);}); /* grupa gospodarza i tak jest na górze */
   var flat=[];gOrd.forEach(function(sec){res.forEach(function(it){if(it.sec===sec)flat.push(it);});});
-  /* baza eKajaki: każde dopasowanie trafia do grupy „Poleca gospodarz” na samej górze */
+  /* baza eKajaki: każde dopasowanie trafia do grupy „Poleca eKajaki” na samej górze */
   var host=X.items.filter(function(it){return it.host&&it._h>0&&it._tq&&res.indexOf(it)>=0}).sort(function(a,b){return b._s-a._s});
   flat=host.concat(flat.filter(function(it){return host.indexOf(it)<0}));
   return {res:flat,P:P,part:part,order:gOrd,host:host};}
