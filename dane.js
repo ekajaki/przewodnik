@@ -335,7 +335,7 @@ var IT=[
  {"n":"Informacja turystyczna w Sulęczynie","p":"Sulęczyno, Al. Zwycięstwa 2A (Centrum Turystyki Aktywnej)","ll":[54.23258,17.77474],"d":"Sezonowy punkt informacji turystycznej Gminnego Ośrodka Kultury, czynny w wakacje. Można tu dostać informacje o szlakach, spływach i imprezach w gminie Sulęczyno. Poza sezonem pytania można kierować do GOK.","h":"tylko w sezonie wakacyjnym; godziny niepublikowane","t":"+48 881 324 147","w":"https://gok.suleczyno.pl/strona-13343-informacja_turystyczna.html","chk":true,"nowe":"2026-11"}
 ];
 var RAIN=[
- {"n":"Sauna fińska nad Jeziorem Jasień – eKajaki.pl","pin":true,"pol":true,"p":"Łupawsko 12A (baza eKajaki)","ll":[54.2755,17.58905],"d":"Prywatna, elektryczna sauna fińska nad samym Jeziorem Jasień, z dużym oknem na jezioro. Cała sauna tylko dla Waszej grupy: bez tłoku, bez pośpiechu i bez obcych osób. Idealna po spływie albo w deszczowy dzień: dla par, rodzin i grup znajomych. Rezerwacja przez formularz na stronie albo telefonicznie, oferta w ciągu 24 h.","h":"do 8 osób, sauna na wyłączność, po wcześniejszej rezerwacji","cen":[["Relaks · 2 h","499 zł","przygotowanie i nagrzanie sauny, 2 godziny na wyłączność, instrukcja korzystania, klimatyczne oświetlenie"],["Wieczór nad jeziorem · 4 h","699 zł","przygotowanie i nagrzanie sauny, 4 godziny na wyłączność, olejek zapachowy, strefa relaksu przy saunie"],["Weekend (piątek–niedziela)","899 zł","przygotowanie sauny, dwa wejścia po 2 h na wyłączność, instruktaż użytkowania"]],"t":"+48 510 808 333","w":"https://ekajaki.pl/sauna-finska-wynajem"},
+ {"n":"Sauna fińska nad Jeziorem Jasień – eKajaki.pl","pin":true,"pol":true,"p":"Łupawsko 12A (baza eKajaki)","ll":[54.2755,17.58905],"d":"Prywatna, elektryczna sauna fińska nad samym Jeziorem Jasień, z dużym oknem na jezioro. Cała sauna tylko dla Waszej grupy: bez tłoku, bez pośpiechu i bez obcych osób. Idealna po spływie albo w deszczowy dzień: dla par, rodzin i grup znajomych. Rezerwacja przez formularz na stronie albo telefonicznie, oferta w ciągu 24 h.","h":"do 8 osób, sauna na wyłączność, po wcześniejszej rezerwacji","cen":[["Relaks · 2 h","499 zł","przygotowanie i nagrzanie sauny, 2 godziny na wyłączność, instrukcja korzystania, klimatyczne oświetlenie"],["Wieczór nad jeziorem · 4 h","699 zł","przygotowanie i nagrzanie sauny, 4 godziny na wyłączność, olejek zapachowy, strefa relaksu przy saunie"],["Weekend (piątek–niedziela)","899 zł","przygotowanie sauny, dwa wejścia po 2 h na wyłączność, instruktaż użytkowania"]],"t":"+48 510 808 333","w":"https://www.ekajaki.pl/sauna-finska-wynajem"},
  {"n":"Zamek krzyżacki i Muzeum Zachodniokaszubskie","p":"Bytów, ul. Zamkowa 2","ll":[54.16855,17.49204],"oh":"Mo-Su 10:00-16:00","d":"Wystawy o kulturze Kaszubów bytowskich, czasach krzyżackich i książętach pomorskich. Na zwiedzanie zarezerwuj 1,5–2 godziny. W zamku jest też restauracja i Biblioteka Miejska.","t":"+48 59 822 26 23","w":"http://muzeumbytow.pl","h":"codziennie 10:00–16:00; bilet 20 zł, ulgowy 15 zł; w poniedziałek wstęp wolny na wystawy „Kultura materialna Kaszubów Bytowskich” i „Twórczość Józefa Chełmowskiego”"},
  {"n":"Gotycka Wieża św. Katarzyny","p":"Bytów, pl. św. Katarzyny 2","ll":[54.16969,17.48998],"oh":"Tu-Fr 10:00-16:00","d":"Pozostałość pierwszego kościoła w Bytowie. W środku wystawa o dziedzictwie religijnym regionu i wykop archeologiczny w dawnej nawie. Ok. 200 m od zamku.","h":"wt–pt 10:00–16:00, wstęp wolny","w":"http://muzeumbytow.pl/wieza-gotycka/"},
  {"n":"Kompleks Basenowo-Rekreacyjny „Nimfa”","p":"Bytów, ul. Adama Mickiewicza 15","ll":[54.1776,17.483],"oh":"Mo-Fr 07:00-22:00; Sa-Su 08:00-22:00","d":"Kryty kompleks basenowo-rekreacyjny: basen sportowy, basen rekreacyjny i sauny.","t":"+48 59 822 15 01","w":"http://basen-bytow.pl/"},
@@ -580,9 +580,22 @@ var POBYT={
   wifi:"", meldunek:"", cisza:"", smieci:"", inne:"",
   i18n:{en:{},de:{}},
   oferta:[
-    {ico:"kayak",n:"Zapytaj o spływ kajakowy",url:"https://ekajaki.pl/?utm_source=przewodnik&utm_medium=referral&utm_campaign=przewodnik-lupawsko",
+    {ico:"kayak",n:"Zapytaj o spływ kajakowy",lk:"splywy",url:"https://www.ekajaki.pl/splywy_jednodniowe.html",
      i18n:{en:{n:"Ask about a kayak trip"},de:{n:"Kajaktour anfragen"}}},
-    {ico:"bike",n:"Wypożycz rower",url:"https://kaszubskierowery.pl/?utm_source=przewodnik&utm_medium=referral&utm_campaign=przewodnik-lupawsko",
+    {ico:"bike",n:"Wypożycz rower",lk:"rower",url:"https://kaszubskierowery.pl/",
      i18n:{en:{n:"Rent a bike"},de:{n:"Fahrrad mieten"}}}
   ]
 };
+
+/* ---------- Odnośniki do własnych stron: jedno miejsce, trzy języki (zmiana adresu = jedna edycja) ----------
+   Adresy z „www” (bez przekierowania). Znacznik źródła dopisuje app.js przy kliknięciu. */
+window.LINKI={
+  splywy:{pl:"https://www.ekajaki.pl/splywy_jednodniowe.html",en:"https://www.ekajaki.com/one_day_trip/gentle_lupawa.html",de:"https://www.ekajaki.de/tagestouren/sanfte_lupawa_.html"},
+  sprzet:{pl:"https://www.ekajaki.pl/wypozyczalnia-sprzetu-wodnego-cennik.html",en:"https://www.ekajaki.com/water-sports-rental-price-list.html",de:"https://www.ekajaki.de/wassersportverleih-preisliste.html"},
+  sauna:{pl:"https://www.ekajaki.pl/sauna-finska-wynajem",en:"https://www.ekajaki.com/finnish-sauna-rental.html",de:"https://www.ekajaki.de/finnische-sauna-mieten.html"},
+  pole:{pl:"https://www.ekajaki.pl/pole-namiotowe.html",en:"https://www.ekajaki.com/camping_site.html",de:"https://www.ekajaki.de/zeltplatz.html"},
+  nocleg:{pl:"https://www.lupawsko.com/rezerwacja-noclegu.html?nocleg=pole",en:"https://www.lupawsko.com/rezerwacja-noclegu.html?nocleg=pole&lang=en",de:"https://www.lupawsko.com/rezerwacja-noclegu.html?nocleg=pole&lang=de"},
+  rower:{pl:"https://kaszubskierowery.pl/"}
+};
+/* karta (polska nazwa) -> klucz z LINKI; przycisk dostaje napis „Zapytaj” */
+window.LINKI_KART={"Spływy kajakami – eKajaki.pl":"splywy","ekajaki.pl – pole namiotowe i pokoje":"nocleg","Sauna fińska nad Jeziorem Jasień – eKajaki.pl":"sauna"};

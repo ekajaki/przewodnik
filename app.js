@@ -77,6 +77,9 @@ function favs(){return store(FAV_KEY)||[];}
 function isFav(id){return favs().indexOf(id)>=0;}
 function toggleFav(id){var f=favs(),i=f.indexOf(id);if(i>=0)f.splice(i,1);else f.push(id);store(FAV_KEY,f);}
 
+/* najniższa cena z cennika: zwarty wiersz „od 499 zł”, reszta po rozwinięciu */
+function cenOd(cen){var m=null,u="";cen.forEach(function(r){var x=String(r[1]).match(/(\d[\d\s]*)(?:[,.](\d+))?\s*(zł|PLN)?/);if(!x)return;var v=parseFloat(x[1].replace(/\s/g,"")+"."+(x[2]||"0"));if(m==null||v<m){m=v;u=x[3]||"zł";}});
+  return m==null?"":' <span class="cod">'+esc(T("from")+String(m).replace(".",LANG==="en"?".":",")+" "+u)+'</span>';}
 /* ---------- Karta ---------- */
 function card(o0,opts){
   opts=opts||{};
@@ -102,10 +105,11 @@ function card(o0,opts){
   if(o.h)li.push('<li><b>'+esc(T("hrs"))+'</b> '+esc(o.h)+'</li>');
   if(li.length)h+='<ul class="info">'+li.join("")+'</ul>';
   if(o0.msze&&LANG==="pl")h+=mszeBox(o0.msze);
-  if(o.cen&&o.cen.length)h+='<div class="cennik"><b>'+esc(T("cennik")||"Cennik")+'</b><ul>'+o.cen.map(function(r){return '<li><span class="cn">'+esc(r[0])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</span><span class="cp">'+esc(r[1])+'</span></li>'}).join("")+'</ul></div>';
+  if(o.cen&&o.cen.length)h+='<details class="cennik"><summary><b>'+esc(T("cennik")||"Cennik")+'</b>'+cenOd(o.cen)+'</summary><ul>'+o.cen.map(function(r){return '<li><span class="cn">'+esc(r[0])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</span><span class="cp">'+esc(r[1])+'</span></li>'}).join("")+'</ul></details>';
   h+='<div class="acts">'+(o0.acc==="zakaz"?'':'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(mapsUrl(o0))+'">'+ic('route')+' '+esc(T(walkable(o0)?"navWalk":"nav"))+'</a>');
   if(o0.t)h+='<a class="btn" href="tel:'+String(o0.t).replace(/[^\d+]/g,"")+'">'+ic('phone')+' '+esc(telFmt(o0.t))+'</a>';
-  if(o0.w&&/^https?:\/\//i.test(o0.w))h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(o0.w)+'">'+ic('web')+' '+esc(T("web"))+'</a>';
+  var lk=linkWl((window.LINKI_KART||{})[o0._orig||o0.n]), www=lk||o0.w;
+  if(www&&/^https?:\/\//i.test(www))h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(www)+'">'+ic('web')+' '+esc(T(lk?"ask":"web"))+'</a>';
   if(!opts.noShare)h+='<button class="btn ghost" data-share="'+id+'" data-sec="'+sec+'" aria-label="'+esc(T("share"))+'">'+ic('share')+'</button>';
   h+='</div>';
   if(!opts.noReport)h+='<a class="report" href="mailto:info@ekajaki.pl?subject='+encodeURIComponent(T("repS")+o0.n)+'&body='+encodeURIComponent(T("repB"))+'">'+esc(T("rep"))+'</a>';
@@ -257,6 +261,7 @@ function wordHit(t,w){ /* 2 = pełne/odmiana, 1 = literówka, 0 = brak */
 /* dopowiedzenia słownika: słowa, które inaczej łapią zły temat (pieszy ≠ pies) */
 var SZ_WORDS_EXTRA={pieszy:"spacer",piesza:"spacer",piesze:"spacer",pieszo:"spacer",pieszych:"spacer",msza:"kosciol",mszy:"kosciol",msze:"kosciol",nabozenstwo:"kosciol"};
 /* ogólne tematy, przy których „Poleca gospodarz” nie wskakuje na górę */
+var SZ_HOST_TAGS={"Sauna fińska nad Jeziorem Jasień – eKajaki.pl":{wieczor:1,zima:1}};
 var SZ_HOST_SKIP={aktywnie:1,sport:1,wieczor:1,nietypowe:1,lokalne:1,zima:1};
 var SZ_STOP_EXTRA=["godziny","godzina","otwarcia","robic","zrobic","jechac","pojechac","isc","pojsc","mozna","fajne","fajnego","fahren","tun","unternehmen","gibt","es","kann","man","things","thing","stuff","nice","fun stuff"];
 var szIdx=null;
@@ -280,9 +285,10 @@ function szIndex(){
       (SZ.tagi[o._orig||o.n]||[]).forEach(function(t,i){tg[t]=i<2?1.5:1;});
       (SZ_SRC_TAG[p[2]]||[]).forEach(function(t){tg[t]=tg[t]||1;});
       (o.c||[]).concat(o.kat?[o.kat]:[],o.typ?[o.typ]:[]).forEach(function(c){(SZ_CAT[c]||[]).forEach(function(t){tg[t]=Math.max(tg[t]||0,1.25);});});
+      var hT=SZ_HOST_TAGS[o._orig||o.n]; if(hT)Object.keys(hT).forEach(function(t){tg[t]=1.5;}); /* sauna: także wieczorem i zimą */
       if(p[0]==='atrakcje'&&/^(Kościół|Cerkiew|Kaplica|Sanktuarium)/.test(o.n))tg.kosciol=1.5; /* każdy kościół równo – o kolejności decyduje odległość */
       var cats=(o.c||[]).map(function(c){return CATN[c]||c}).concat([FUNK[o.kat]||"",EVT[o.typ]||""]).join(" ");
-      items.push({sec:p[0],o:o,tags:tg,host:/ekajaki/i.test(o.n)||!!o.pin,
+      items.push({sec:p[0],o:o,tags:tg,hostTags:hT,host:/ekajaki/i.test(o.n)||!!o.pin,
         nm:(szn(o.n)+" "+szn(L.n)).split(" "),pl:szn(o.p).split(" "),tw:szn(String(o.p||"").split(",")[0].replace(/\(.*?\)/g," ")).split(" ").filter(function(w){return w.length>2}),gw:szn((String(o.p||"").match(/gm\.\s*([^),]+)/)||["",""])[1]).split(" ").filter(function(w){return w.length>2}),ct:szn(cats).split(" "),
         ds:(szn(o.d)+" "+szn(L.d)).split(" ").filter(function(w){return w.length>2})});});});
   /* karty z zakładki Info (apteki, szpital, policja, dojazd, zasady) – też do przeszukania */
@@ -305,7 +311,7 @@ function szParse(q){
 var SZ_PREF={dzieci:"rozrywka",kapiel:"rozrywka",aktywnie:"rozrywka",zima:"rozrywka",wieczor:"rozrywka",zwierzeta:"rozrywka",deszcz:"deszcz",jedzenie:"jedzenie",ryba:"jedzenie",pizza:"jedzenie",kawa:"jedzenie",zakupy:"sklepy",paliwo:"sklepy",niedziela:"sklepy",impreza:"imprezy",muzyka:"imprezy",kultura:"imprezy",nocleg:"jedzenie",informacja:"start"};
 function szScore(it,tok){
   var tg=0,tx=0,i,h;
-  for(i=0;i<tok.tags.length;i++){var w=it.tags[tok.tags[i]];if(w){tg=Math.max(tg,4*w+(SZ_PREF[tok.tags[i]]===it.sec?1:0));if(w>=1.5&&!(it.host&&SZ_HOST_SKIP[tok.tags[i]]))it._tq=1;}}
+  for(i=0;i<tok.tags.length;i++){var w=it.tags[tok.tags[i]];if(w){tg=Math.max(tg,4*w+(SZ_PREF[tok.tags[i]]===it.sec?1:0));if(w>=1.5&&!(it.host&&SZ_HOST_SKIP[tok.tags[i]]&&!(it.hostTags&&it.hostTags[tok.tags[i]])))it._tq=1;}}
   if(tg>0&&!it.host)it._tq=1;
   function f(arr,wt){for(var j=0;j<arr.length;j++){h=wordHit(tok.t,arr[j]);if(h){tx=Math.max(tx,h===2?wt:wt/2);if(h===2)return;}}}
   f(it.nm,6); if(tx>=6&&!tok.town)it._tq=1; f(it.pl,3); f(it.ct,3); if(tx<2)f(it.ds,tg?0.5:1.5); /* temat już trafiony – słowo w opisie tylko lekko podbija */
@@ -414,6 +420,8 @@ document.addEventListener("click",function(e){
 });
 window.__szSearch=szSearch;window.__dOf=dOf;
 
+/* odnośnik do własnej strony we właściwym języku (LINKI w dane.js) */
+function linkWl(k){var L=k&&window.LINKI&&window.LINKI[k];return L?(L[LANG]||L.pl):"";}
 /* ---------- Twój pobyt ---------- */
 function renderStay(){
   var P=window.POBYT||{}, Lp=(P.i18n&&P.i18n[LANG])||{};
@@ -424,7 +432,7 @@ function renderStay(){
     (P.wa?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+P.wa+'">WhatsApp</a>':'');
   $("stay").innerHTML='<h3>'+ic('stay')+' '+esc(T("stayH"))+'</h3><p class="meta">'+esc(P.adres||"")+'</p>'+(rows.length?'<ul class="info">'+rows.join("")+'</ul>':'')+
     '<div class="acts">'+acts+'</div><div class="acts">'+(P.oferta||[]).map(function(x){var Lx=(x.i18n&&x.i18n[LANG])||{};
-      return '<a class="btn" target="_blank" rel="noopener" href="'+esc(x.url)+'">'+ic(x.ico||'web')+' '+esc(Lx.n||x.n)+'</a>';}).join("")+'</div>';
+      return '<a class="btn" target="_blank" rel="noopener" href="'+esc(linkWl(x.lk)||x.url)+'">'+ic(x.ico||'web')+' '+esc(Lx.n||x.n)+'</a>';}).join("")+'</div>';
 }
 
 /* ---------- Mini mapka: rowerem z Bytowa do bazy ---------- */
@@ -887,7 +895,7 @@ function OX(){return OXT[LANG]||OXT.pl;}
 
 /* ---------- Linki do ekajaki.pl, kaszubskierowery.pl, lupawsko.com: oznaczenie, że gość przyszedł z przewodnika ---------- */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
-  var h=a.getAttribute("href");if(!/^https?:\/\/(www\.)?(ekajaki\.pl|kaszubskierowery\.pl|lupawsko\.com)(\/|$|\?|#)/i.test(h)||/utm_source=/.test(h))return;
+  var h=a.getAttribute("href");if(!/^https?:\/\/(www\.)?(ekajaki\.(pl|com|de)|kaszubskierowery\.pl|lupawsko\.com)(\/|$|\?|#)/i.test(h)||/utm_source=/.test(h))return;
   try{var u=new URL(h);u.searchParams.set("utm_source","przewodnik");u.searchParams.set("utm_medium","referral");u.searchParams.set("utm_campaign","przewodnik-lupawsko");a.href=u.toString();}catch(er){}
 },true);
 
