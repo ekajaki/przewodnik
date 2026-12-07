@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20261207c">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261207d">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -190,7 +190,16 @@ header.top p{display:none;margin:0;font:600 .62rem/1.2 var(--sans);letter-spacin
 .tag.nietypowe{background:var(--red-soft);color:var(--red)}
 .tag.chk{background:var(--yellow-soft);color:var(--gold)}
 .card.feat{border:2px solid var(--blue);box-shadow:0 14px 34px -14px rgba(29,90,166,.55)}.card.feat::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:16px 16px 0 0;z-index:2;background:linear-gradient(90deg,#1d5aa6 0 20%,#9fd0f2 20% 40%,#f2c230 40% 60%,#2b7a30 60% 80%,#b81f2a 80%)}
-.cennik{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg2,#eef2f7)}.cennik summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;list-style:none;min-height:32px}.cennik summary::-webkit-details-marker{display:none}.cennik summary::after{content:"▾";margin-left:auto;color:var(--muted)}.cennik[open] summary::after{content:"▴"}.cennik .cod{font-weight:700;color:var(--ink)}.cennik summary>b{font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.cennik>b{display:block;font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.cennik ul{list-style:none;margin:0;padding:0}.cennik li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.cennik li:first-child{border-top:0}.cennik .cn{display:flex;flex-direction:column;font-weight:600;font-size:.92rem}.cennik .cn small{font-weight:400;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:2px}.cennik .cp{flex:0 0 auto;font:700 1rem var(--sans);color:var(--blue);white-space:nowrap}
+.cennik{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg2,#eef2f7)}.cennik summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;list-style:none;min-height:32px}.cennik summary::-webkit-details-marker{display:none}.cennik summary::after{content:"▾";margin-left:auto;color:var(--muted)}.cennik[open] summary::after{content:"▴"}.cennik .cod{font-weight:700;color:var(--ink)}
+.cz{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
+.stay .cz{color:rgba(255,255,255,.7);position:relative}
+.ofeH{margin:16px 0 2px;font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.ofe{position:relative}
+.ofe a{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 2px;border-top:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;text-align:left}
+.ofe a:first-child{border-top:0}
+.ofe a span{flex:1}
+.ofe a b{font-weight:700;white-space:nowrap;color:var(--ky)}
+.ofe a .ic{flex:0 0 20px;width:20px;height:20px;color:var(--ky)}.cennik summary>b{font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.cennik>b{display:block;font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.cennik ul{list-style:none;margin:0;padding:0}.cennik li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.cennik li:first-child{border-top:0}.cennik .cn{display:flex;flex-direction:column;font-weight:600;font-size:.92rem}.cennik .cn small{font-weight:400;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:2px}.cennik .cp{flex:0 0 auto;font:700 1rem var(--sans);color:var(--blue);white-space:nowrap}
 .tag.pol{background:var(--red);color:#fff}
 :root[data-theme="dark"] .tag.pol{color:#2a0b0e}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.pol{color:#2a0b0e}}
@@ -737,16 +746,16 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   </div>
 </nav>
 
-<script src="vendor/leaflet.js?v=20261207c"></script>
-<script src="config.js?v=20261207c"></script>
-<script src="dane.js?v=20261207c"></script>
-<script src="icons.js?v=20261207c"></script>
-<script src="foto/foto.js?v=20261207c" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20261207c"></script>
-<script>window.PRZ_V="20261207c";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261207c"><\/script>');</script>
-<script src="szukaj-dane.js?v=20261207c"></script>
-<script src="drogi.js?v=20261207c" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20261207c"></script>
+<script src="vendor/leaflet.js?v=20261207d"></script>
+<script src="config.js?v=20261207d"></script>
+<script src="dane.js?v=20261207d"></script>
+<script src="icons.js?v=20261207d"></script>
+<script src="foto/foto.js?v=20261207d" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20261207d"></script>
+<script>window.PRZ_V="20261207d";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261207d"><\/script>');</script>
+<script src="szukaj-dane.js?v=20261207d"></script>
+<script src="drogi.js?v=20261207d" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20261207d"></script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){

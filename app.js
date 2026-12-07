@@ -105,7 +105,7 @@ function card(o0,opts){
   if(o.h)li.push('<li><b>'+esc(T("hrs"))+'</b> '+esc(o.h)+'</li>');
   if(li.length)h+='<ul class="info">'+li.join("")+'</ul>';
   if(o0.msze&&LANG==="pl")h+=mszeBox(o0.msze);
-  if(o.cen&&o.cen.length)h+='<details class="cennik"><summary><b>'+esc(T("cennik")||"Cennik")+'</b>'+cenOd(o.cen)+'</summary><ul>'+o.cen.map(function(r){return '<li><span class="cn">'+esc(r[0])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</span><span class="cp">'+esc(r[1])+'</span></li>'}).join("")+'</ul></details>';
+  if(o.cen&&o.cen.length)h+='<details class="cennik"><summary><b>'+esc(T("cennik")||"Cennik")+'</b>'+cenOd(o.cen)+'</summary><ul>'+o.cen.map(function(r){return '<li><span class="cn">'+esc(r[0])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</span><span class="cp">'+esc(r[1])+'</span></li>'}).join("")+'</ul>'+(o0.cz?'<p class="cz">'+esc(T("cenDate")+o0.cz)+'</p>':'')+'</details>';
   h+='<div class="acts">'+(o0.acc==="zakaz"?'':'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(mapsUrl(o0))+'">'+ic('route')+' '+esc(T(walkable(o0)?"navWalk":"nav"))+'</a>');
   if(o0.t)h+='<a class="btn" href="tel:'+String(o0.t).replace(/[^\d+]/g,"")+'">'+ic('phone')+' '+esc(telFmt(o0.t))+'</a>';
   var lk=linkWl((window.LINKI_KART||{})[o0._orig||o0.n]), www=lk||o0.w;
@@ -431,8 +431,8 @@ function renderStay(){
     '<a class="btn" href="sms:'+P.tel+'">'+ic('sms')+' SMS</a>'+
     (P.wa?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+P.wa+'">WhatsApp</a>':'');
   $("stay").innerHTML='<h3>'+ic('stay')+' '+esc(T("stayH"))+'</h3><p class="meta">'+esc(P.adres||"")+'</p>'+(rows.length?'<ul class="info">'+rows.join("")+'</ul>':'')+
-    '<div class="acts">'+acts+'</div><div class="acts">'+(P.oferta||[]).map(function(x){var Lx=(x.i18n&&x.i18n[LANG])||{};
-      return '<a class="btn" target="_blank" rel="noopener" href="'+esc(linkWl(x.lk)||x.url)+'">'+ic(x.ico||'web')+' '+esc(Lx.n||x.n)+'</a>';}).join("")+'</div>';
+    '<div class="acts">'+acts+'</div>'+((P.oferta||[]).length?'<h4 class="ofeH">'+esc(T("hostsH"))+'</h4><div class="ofe">'+P.oferta.map(function(x){var Lx=(x.i18n&&x.i18n[LANG])||{},od=Lx.od||x.od;
+      return '<a target="_blank" rel="noopener" href="'+esc(linkWl(x.lk)||x.url)+'">'+ic(x.ico||'web')+'<span>'+esc(Lx.n||x.n)+'</span>'+(od?'<b>'+esc(T("from")+od)+'</b>':'')+'</a>';}).join("")+'</div>'+(P.ofertaData?'<p class="cz">'+esc(T("cenDate")+P.ofertaData)+'</p>':''):'');
 }
 
 /* ---------- Mini mapka: rowerem z Bytowa do bazy ---------- */
