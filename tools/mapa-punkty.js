@@ -29,3 +29,11 @@ if (R && R.segs) trasy.push({ type: "Feature", properties: { n: "Trasa rowerowa 
 fs.writeFileSync(path.join(ROOT, "mapa-proba", "dane-mapy.json"), JSON.stringify({ punkty: { type: "FeatureCollection", features: punkty }, trasy: { type: "FeatureCollection", features: trasy } }));
 const ile = {}; punkty.forEach((f) => { ile[f.properties.g] = (ile[f.properties.g] || 0) + 1; });
 console.log("punkty:", punkty.length, JSON.stringify(ile), "| pominięte bez strony:", bezStrony, "| trasy:", trasy.length);
+
+/* Lista plików mapy do zapisania w telefonie (tryb bez zasięgu) — czyta ją sw.js. */
+const pliki = []; let bajty = 0;
+(function idz(k) { for (const n of fs.readdirSync(k).sort()) { const p = path.join(k, n), st = fs.statSync(p);
+  if (st.isDirectory()) idz(p); else if (n !== "offline-mapa.json" && n[0] !== ".") { pliki.push(path.relative(ROOT, p).split(path.sep).join("/")); bajty += st.size; } } })(path.join(ROOT, "mapa-proba"));
+fs.writeFileSync(path.join(ROOT, "mapa-proba", "offline-mapa.json"), JSON.stringify({ bajty: bajty, pliki: pliki }));
+console.log("offline:", pliki.length, "plików,", (bajty / 1e6).toFixed(1), "MB");
+

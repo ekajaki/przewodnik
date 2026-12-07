@@ -15,6 +15,8 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 #dol{position:absolute;left:8px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;flex-wrap:wrap}
 #dol button{min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#10294f;color:#fff;font:600 .9rem system-ui,sans-serif;box-shadow:0 4px 14px -6px rgba(15,35,66,.6)}
 #dol button.j{background:#fff;color:#10294f}
+#b-off{display:none}
+#dol #b-off.ok{background:#e4f3e6;color:#1f6b33}
 #leg{position:absolute;right:8px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:5;background:rgba(255,255,255,.94);border-radius:12px;padding:8px 10px;font-size:.78rem;box-shadow:0 4px 18px -8px rgba(15,35,66,.5)}
 #leg summary{font-weight:600;cursor:pointer;list-style:none;min-height:28px;display:flex;align-items:center}
 #leg summary::-webkit-details-marker{display:none}
@@ -43,7 +45,7 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 <div id="pasek"><b>Mapa okolicy do chodzenia</b><span>Wersja próbna do oceny wyglądu. 20 × 20 km wokół Łupawska.</span></div>
 <button id="b-ja" aria-label="Tu jestem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="#10294f"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 <div id="info" role="status"></div>
-<div id="dol"><button id="b-pole">Pole namiotowe</button><button id="b-okolica" class="j">Cała okolica</button></div>
+<div id="dol"><button id="b-pole">Pole namiotowe</button><button id="b-okolica" class="j">Cała okolica</button><button id="b-off" class="j"></button></div>
 <details id="leg"><summary>Legenda</summary>
   <div><b class="k" style="background:#2f7d4f"></b>co zobaczyć</div>
   <div><b class="k" style="background:#e07b1a"></b>co robić</div>
@@ -198,6 +200,28 @@ try {
       });
     } catch (e) { console.warn("punkty:", e); }
   });
+  // Tryb bez zasięgu: zapis całej mapy w telefonie robi skrypt przewodnika (sw.js); tu tylko przycisk i postęp.
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    const boff = document.getElementById("b-off"); let stan = "";
+    const post = (m) => navigator.serviceWorker.ready.then((r) => { if (r.active) r.active.postMessage(m); });
+    const pokazOff = (t, ok) => { boff.style.display = "inline-block"; boff.textContent = t; boff.classList.toggle("ok", !!ok); };
+    navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      const d = e.data || {}; if (!d.mapa) return;
+      if (d.mapa === "stan") { if (!d.razem) return; stan = d.zapisane >= d.razem ? "jest" : "brak";
+        pokazOff(stan === "jest" ? "✓ Działa bez zasięgu" : "Zapisz mapę w telefonie (" + Math.round(d.bajty / 1e6) + " MB)", stan === "jest"); }
+      if (d.mapa === "postep") { stan = "trwa"; pokazOff("Zapisuję… " + Math.round(100 * d.i / d.razem) + "%"); }
+      if (d.mapa === "koniec") { stan = "jest"; pokazOff("✓ Działa bez zasięgu", true); powiedz("Mapa jest zapisana w telefonie. Zadziała także w lesie bez zasięgu."); }
+      if (d.mapa === "blad") { stan = "brak"; pokazOff("Zapisz mapę w telefonie"); powiedz("Nie udało się zapisać całej mapy. Spróbuj jeszcze raz przy lepszym zasięgu albo przez Wi-Fi."); }
+    });
+    boff.onclick = () => {
+      if (stan === "trwa") return;
+      if (stan === "jest") { powiedz("Mapa jest zapisana w telefonie. Naciśnij jeszcze raz, żeby pobrać ją na nowo."); stan = "odswiez"; return; }
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      stan = "trwa"; pokazOff("Zapisuję… 0%"); post("mapa-zapisz");
+    };
+    post("mapa-stan");
+  }
   map.on("error", (e) => console.warn("mapa:", e && e.error ? e.error.message : e));
 } catch (e) { blad(e); }
 </script>
