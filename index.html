@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20261207i">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261207j">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -217,6 +217,7 @@ header.top p{display:none;margin:0;font:600 .62rem/1.2 var(--sans);letter-spacin
 .oh.open{color:var(--green)} .oh.shut{color:var(--red)}
 .when{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.82rem;color:var(--red);background:var(--red-soft);padding:4px 10px;border-radius:99px;margin:4px 0 6px}
 .when.soft{color:var(--muted);background:var(--bg2);font-weight:600}
+.when-k{text-transform:uppercase;letter-spacing:.04em}
 .card.hl{outline:3px solid var(--ky);outline-offset:2px;transition:outline .3s}
 .small{font-size:.8rem;color:var(--muted)}
 .empty{color:var(--muted);text-align:center;padding:20px}
@@ -767,16 +768,16 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   <a href="#info" data-go="info"><i data-ic="info"></i><span data-i18n="more.info">Informacje praktyczne</span></a>
 </div>
 
-<script src="vendor/leaflet.js?v=20261207i"></script>
-<script src="config.js?v=20261207i"></script>
-<script src="dane.js?v=20261207i"></script>
-<script src="icons.js?v=20261207i"></script>
-<script src="foto/foto.js?v=20261207i" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20261207i"></script>
-<script>window.PRZ_V="20261207i";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261207i"><\/script>');</script>
-<script src="szukaj-dane.js?v=20261207i"></script>
-<script src="drogi.js?v=20261207i" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20261207i"></script>
+<script src="vendor/leaflet.js?v=20261207j"></script>
+<script src="config.js?v=20261207j"></script>
+<script src="dane.js?v=20261207j"></script>
+<script src="icons.js?v=20261207j"></script>
+<script src="foto/foto.js?v=20261207j" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20261207j"></script>
+<script>window.PRZ_V="20261207j";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261207j"><\/script>');</script>
+<script src="szukaj-dane.js?v=20261207j"></script>
+<script src="drogi.js?v=20261207j" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20261207j"></script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){

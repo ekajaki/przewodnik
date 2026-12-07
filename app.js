@@ -185,11 +185,32 @@ function fmtRange(a,b){
 }
 function isNext(e){return !!e.od&&(e.do||e.od)>=todayISO();}
 var evType="all";
-function evCard(e){
-  var L=loc(e);
-  var when=isNext(e)?'<span class="when">'+ic('date')+' '+esc(fmtRange(e.od,e.do))+'</span>'
+/* dopisek przy najbliższych imprezach: dzisiaj / jutro / w tym tygodniu (tydzień kończy się w niedzielę) */
+var EV_KIEDY={pl:["Dzisiaj","Jutro","W tym tygodniu"],en:["Today","Tomorrow","This week"],de:["Heute","Morgen","Diese Woche"]};
+function isoPlus(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function evKiedy(e){
+  if(!isNext(e))return "";
+  var t=todayISO(),K=EV_KIEDY[LANG]||EV_KIEDY.pl,dz=new Date().getDay(),nd=isoPlus(dz===0?0:7-dz);
+  if(e.od<=t)return K[0];
+  if(e.od===isoPlus(1))return K[1];
+  if(e.od<=nd)return K[2];
+  return "";
+}
+/* kolejność imprez wszędzie ta sama: najbliższe wg daty, potem „zwykle w …” od bieżącego miesiąca, na końcu bez terminu */
+function evOrder(a,b){
+  var na=isNext(a),nb=isNext(b);
+  if(na!==nb)return na?-1:1;
+  if(na)return a.od<b.od?-1:(a.od>b.od?1:0);
+  if(!!a.mies!==!!b.mies)return a.mies?-1:1;
+  return a.mies?monthDiff(a.mies)-monthDiff(b.mies):0;
+}
+function evCard(e,o2){
+  var L=loc(e),kiedy=evKiedy(e);
+  var when=isNext(e)?'<span class="when">'+ic('date')+' '+(kiedy?'<b class="when-k">'+esc(kiedy)+'</b> · ':'')+esc(fmtRange(e.od,e.do))+'</span>'
     :'<span class="when soft">'+ic('calendar')+' '+esc(e.mies?T("usually")+MIESW[e.mies-1]:T("tbc"))+(L.ost?esc(T("last")+L.ost):'')+'</span>';
-  return card(e,{sec:"imprezy",extra:when,tag:EVT[e.typ]?'<span class="tag">'+esc(EVT[e.typ])+'</span>':''});
+  var o={sec:"imprezy",extra:when,tag:EVT[e.typ]?'<span class="tag">'+esc(EVT[e.typ])+'</span>':''};
+  if(o2)for(var k in o2)o[k]=o2[k];
+  return card(e,o);
 }
 /* kalendarz zaczyna się od bieżącego miesiąca (imprezy bez daty „zwykle w …” mogą być jeszcze przed nami) */
 function monthDiff(m){var cm=new Date().getMonth()+1;return (m-cm+12)%12;}
@@ -403,10 +424,12 @@ function renderSearch(){
   var groups={};R.res.forEach(function(it){if(R.host&&R.host.indexOf(it)>=0)return;(groups[it.sec]=groups[it.sec]||[]).push(it);});
   if(R.host&&R.host.length)html+='<h3 class="szg szhost">'+ic('tip')+' '+esc(T("pol"))+' <span>'+R.host.length+'</span></h3>'+R.host.map(function(it){return card(it.o,{sec:it.sec,noReport:true,feat:true})}).join("");
   (R.order||SZ_SEC_ORDER).forEach(function(sec){var g=groups[sec];if(!g)return;
+    /* imprezy w wynikach: wg dat, z terminem na karcie — nie wg odległości */
+    if(sec==="imprezy")g=g.slice().sort(function(a,b){return evOrder(a.o,b.o);});
     var lim=szOpen[sec]?g.length:4;
     var nb=document.querySelector('nav.tabs [data-go="'+(sec==="start"?"info":sec)+'"] [data-i18n]');
     html+='<h3 class="szg">'+esc(nb?nb.textContent:sec)+' <span>'+g.length+'</span></h3>'+
-      g.slice(0,lim).map(function(it){return it.info?'<article class="card"><h3>'+esc(it.o.n)+'</h3><p class="small">'+esc(it.snip)+'…</p><div class="acts"><a class="btn pri" href="#info" data-go="info">'+ic("info")+' '+esc(it.o.n)+'</a></div></article>':card(it.o,{sec:it.sec,noReport:true})}).join("")+
+      g.slice(0,lim).map(function(it){return it.info?'<article class="card"><h3>'+esc(it.o.n)+'</h3><p class="small">'+esc(it.snip)+'…</p><div class="acts"><a class="btn pri" href="#info" data-go="info">'+ic("info")+' '+esc(it.o.n)+'</a></div></article>':(it.sec==="imprezy"?evCard(it.o,{noReport:true}):card(it.o,{sec:it.sec,noReport:true}))}).join("")+
       (g.length>lim?'<button type="button" class="szmore" data-szmore="'+sec+'">'+esc(szt("more"))+' ('+(g.length-lim)+')</button>':'');});
   box.hidden=false;box.innerHTML=html;}
 $("gsearch").addEventListener("input",function(e){gq=e.target.value;szOpen={};renderSearch();});
