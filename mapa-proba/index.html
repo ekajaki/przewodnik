@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Mapa okolicy do chodzenia – wersja próbna</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10294f}
+#map{position:absolute;inset:0}
+#pasek{position:absolute;left:8px;right:56px;top:calc(8px + env(safe-area-inset-top));z-index:5;background:rgba(255,255,255,.94);border-radius:12px;padding:8px 12px;box-shadow:0 4px 18px -8px rgba(15,35,66,.5)}
+#pasek b{display:block;font-size:.95rem}
+#pasek span{font-size:.8rem;color:#4b5d78}
+#dol{position:absolute;left:8px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;flex-wrap:wrap}
+#dol button{min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#10294f;color:#fff;font:600 .9rem system-ui,sans-serif;box-shadow:0 4px 14px -6px rgba(15,35,66,.6)}
+#dol button.j{background:#fff;color:#10294f}
+#leg{position:absolute;right:8px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:5;background:rgba(255,255,255,.94);border-radius:12px;padding:8px 10px;font-size:.78rem;box-shadow:0 4px 18px -8px rgba(15,35,66,.5)}
+#leg div{display:flex;align-items:center;gap:8px;margin:2px 0}
+#leg i{display:inline-block;width:26px;height:0;border-top:3px solid}
+#blad{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:24px;background:#f6f4ee;text-align:center}
+.dom{width:30px;height:30px;border-radius:50%;background:#f2c230;border:3px solid #10294f;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="pasek"><b>Mapa okolicy do chodzenia</b><span>Wersja próbna do oceny wyglądu. 20 × 20 km wokół Łupawska.</span></div>
+<div id="dol"><button id="b-pole">Pole namiotowe</button><button id="b-okolica" class="j">Cała okolica</button></div>
+<div id="leg">
+  <div><i style="border-color:#8a5a2b"></i>droga leśna</div>
+  <div><i style="border-color:#8a5a2b;border-top-style:dashed"></i>ścieżka</div>
+  <div><i style="border-color:#5b4636;border-top-width:4px"></i>pomost</div>
+  <div><i style="border-color:#2f7d4f;border-top-style:dashed;border-top-width:2px"></i>rezerwat</div>
+</div>
+<div id="blad"><p><b>Ta przeglądarka nie potrafi narysować mapy.</b><br>Napisz nam, na jakim telefonie to widzisz.</p></div>
+<script src="pmtiles.js"></script>
+<script src="basemaps.js"></script>
+<script type="module">
+const POLE = [17.58905, 54.2755];
+const BAZA = new URL(".", location.href).href;
+function blad(e) { document.getElementById("blad").style.display = "flex"; console.error(e); }
+try {
+  const ml = await import("./maplibre-gl.mjs");
+  const { PMTiles, Protocol } = window.pmtiles;
+  const { layers, namedFlavor } = window.basemaps;
+  const protocol = new Protocol();
+  ml.addProtocol("pmtiles", protocol.tile);
+
+  // Wygląd turystyczny: jaśniejszy las, wyraźna woda, drogi leśne i ścieżki brązowe zamiast szarych.
+  const f = Object.assign({}, namedFlavor("light"), {
+    background: "#f4f1e8", earth: "#f4f1e8", water: "#a9d3ee",
+    wood_a: "#cfe6c3", wood_b: "#c3dfb6", park_a: "#cfe6c3", park_b: "#c3dfb6", scrub_a: "#dcebcf", scrub_b: "#d3e6c4",
+    buildings: "#d9cfc0", minor_a: "#ffffff", minor_b: "#ffffff", minor_casing: "#c9c2b4", minor_service: "#ffffff", minor_service_casing: "#cfc8ba",
+    major: "#ffe9a8", major_casing_late: "#d6b65a", major_casing_early: "#d6b65a", pier: "#5b4636"
+  });
+  const SZER = (a, b) => ["interpolate", ["exponential", 1.5], ["zoom"], 12, a, 18, b];
+  const wlasne = [
+    { id: "lesne_tlo", type: "line", source: "protomaps", "source-layer": "roads", minzoom: 12,
+      filter: ["all", ["==", "kind", "path"], ["==", "kind_detail", "track"]],
+      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": SZER(1.6, 9), "line-opacity": .85 } },
+    { id: "lesne", type: "line", source: "protomaps", "source-layer": "roads", minzoom: 12,
+      filter: ["all", ["==", "kind", "path"], ["==", "kind_detail", "track"]],
+      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#8a5a2b", "line-width": SZER(.8, 5) } },
+    { id: "sciezki_tlo", type: "line", source: "protomaps", "source-layer": "roads", minzoom: 13,
+      filter: ["all", ["in", "kind", "path", "other"], ["!in", "kind_detail", "track", "pier", "sidewalk"]],
+      paint: { "line-color": "#ffffff", "line-width": SZER(1.4, 7), "line-opacity": .8 } },
+    { id: "sciezki", type: "line", source: "protomaps", "source-layer": "roads", minzoom: 13,
+      filter: ["all", ["in", "kind", "path", "other"], ["!in", "kind_detail", "track", "pier", "sidewalk"]],
+      paint: { "line-color": "#8a5a2b", "line-width": SZER(.7, 3.5), "line-dasharray": [2.2, 1.6] } },
+    { id: "chodniki", type: "line", source: "protomaps", "source-layer": "roads", minzoom: 15,
+      filter: ["==", "kind_detail", "sidewalk"], paint: { "line-color": "#b9b2a4", "line-width": SZER(.4, 2) } }
+  ];
+  const styl = [];
+  for (const l of layers("protomaps", f, { lang: "pl" })) {
+    if (l.id === "roads_other") { styl.push(...wlasne); continue; }
+    if (l.id === "landuse_park") {
+      // Park krajobrazowy obejmuje całą okolicę — jako wypełnienie zamalowałby pola i wsie na zielono. Las zostaje zielony, obszary chronione dostają tylko obrys.
+      l.paint["fill-color"] = ["case", ["in", ["get", "kind"], ["literal", ["protected_area", "national_park", "nature_reserve"]]], "rgba(0,0,0,0)",
+        ["in", ["get", "kind"], ["literal", ["forest", "wood"]]], "#c3dfb6", ["in", ["get", "kind"], ["literal", ["scrub", "grassland", "grass", "park", "cemetery"]]], "#dcebcf", ["==", ["get", "kind"], "sand"], "#efe6c8", "#e9e5d8"];
+      styl.push(l);
+      styl.push({ id: "rezerwaty", type: "line", source: "protomaps", "source-layer": "landuse", minzoom: 11, filter: ["==", "kind", "nature_reserve"],
+        paint: { "line-color": "#2f7d4f", "line-width": 1.6, "line-dasharray": [3, 2], "line-opacity": .8 } });
+      continue;
+    }
+    if (l.id === "buildings") l.paint = { "fill-color": "#b9a98f", "fill-opacity": .9 };
+    if (l.id === "roads_pier") l.paint["line-width"] = SZER(1, 7);
+    if (l.id === "roads_labels_minor") l.minzoom = 14;
+    styl.push(l);
+  }
+
+  const map = window.map = new ml.Map({
+    container: "map", center: POLE, zoom: 14.2, minZoom: 10, maxZoom: 18, attributionControl: { compact: true },
+    maxBounds: [[17.30, 54.12], [17.88, 54.43]],
+    style: { version: 8, glyphs: BAZA + "fonts/{fontstack}/{range}.pbf", sprite: BAZA + "sprites/light",
+      sources: { protomaps: { type: "vector", url: "pmtiles://" + BAZA + "lupawsko-20km.pmtiles", attribution: "© OpenStreetMap" } }, layers: styl }
+  });
+  map.addControl(new ml.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserHeading: true }), "top-right");
+  map.addControl(new ml.ScaleControl({ unit: "metric" }));
+  const dom = document.createElement("div"); dom.className = "dom"; dom.title = "Pole namiotowe eKajaki";
+  new ml.Marker({ element: dom }).setLngLat(POLE).addTo(map);
+  document.getElementById("b-pole").onclick = () => map.flyTo({ center: POLE, zoom: 15.5 });
+  document.getElementById("b-okolica").onclick = () => map.flyTo({ center: POLE, zoom: 12.2 });
+  map.on("error", (e) => console.warn("mapa:", e && e.error ? e.error.message : e));
+} catch (e) { blad(e); }
+</script>
+</body>
+</html>

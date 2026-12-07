@@ -3,7 +3,7 @@
    - zdjęcia i kafle mapy: osobna, trwała pamięć – NIE kasuje się przy aktualizacji przewodnika,
    - kafle mapy 9–11 (cały region) zapisują się po załadowaniu strony, gdy zasięg jest dobry (strona wysyła „kafle-start”); „Zapisz na offline” dociąga resztę (offline-lista.json),
    - pogoda, IMGW i baza wpisów: sieć z limitem czasu, a bez zasięgu ostatnia kopia. */
-var V="przewodnik-20261207f", MEDIA="przewodnik-media",
+var V="przewodnik-20261207g", MEDIA="przewodnik-media",
 CORE=["./","index.html","app.js","dane.js","i18n.js","i18n-dane.js","szukaj-dane.js","foto/foto.js","ukryte.json","drogi.js","mapa/mapa-region-800.webp","mapa/mapa-region-1600.webp","icons.js","config.js","manifest.webmanifest","vendor/leaflet.js","rozeta.svg","haft.svg","ornament.svg","wzor.svg","rozeta-linia.svg","vendor/leaflet.css","vendor/images/layers.png","vendor/images/layers-2x.png"];
 var KEEP={"przewodnik-tiles":1,"przewodnik-ext":1};KEEP[MEDIA]=1;
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(CORE.map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){})}))}).then(function(){return self.skipWaiting()}));});
@@ -40,6 +40,8 @@ self.addEventListener("message",function(e){
 self.addEventListener("fetch",function(e){
   var r=e.request; if(r.method!=="GET")return;
   var u=new URL(r.url);
+  /* próba mapy wektorowej: plik danych czytany kawałkami (nagłówek Range) — poza pamięcią offline */
+  if(u.origin===self.location.origin&&u.pathname.indexOf("/mapa-proba/")===0)return;
   if(u.hostname.endsWith("tile.openstreetmap.org")||u.hostname.endsWith("tile-cyclosm.openstreetmap.fr")||u.hostname==="tile.waymarkedtrails.org"){
     e.respondWith(caches.open("przewodnik-tiles").then(function(c){return c.match(r).then(function(hit){
       return hit||fetch(r).then(function(res){if(res.ok||res.type==="opaque"){c.put(r,res.clone());trim("przewodnik-tiles",1500);}return res;});});}));
