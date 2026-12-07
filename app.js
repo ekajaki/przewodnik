@@ -653,9 +653,9 @@ function closeMapFS(fromPop){
   var b=document.querySelector("[data-mapfs]"); if(b)b.focus({preventScroll:true});
 }
 /* Mapa do chodzenia (wektorowa, 20 x 20 km) pod przyciskiem "Mapa" w dolnym menu.
-   Na razie tylko po wejściu z ?mapa=nowa (zapamiętane w telefonie); ?mapa=stara wraca do mapy regionu. */
+   Od 7.12.2026 dla wszystkich; ?mapa=stara (zapamiętane w telefonie) wraca do mapy regionu pod tym przyciskiem, ?mapa=nowa cofa. */
 var MAPAW_T={pl:{t:"Mapa okolicy",r:"Cały region"},en:{t:"Area map",r:"Whole region"},de:{t:"Umgebungskarte",r:"Ganze Region"}};
-function mapaNowa(){try{var m=(location.search.match(/[?&]mapa=(nowa|stara)/)||[])[1];if(m)localStorage.setItem("mapa",m);return localStorage.getItem("mapa")==="nowa";}catch(e){return false;}}
+function mapaNowa(){try{var m=(location.search.match(/[?&]mapa=(nowa|stara)/)||[])[1];if(m)localStorage.setItem("mapa",m);return localStorage.getItem("mapa")!=="stara";}catch(e){return true;}}
 mapaNowa();
 function openMapaW(){
   zlicz("mapa","chodzenie");

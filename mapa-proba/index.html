@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Mapa okolicy do chodzenia – wersja próbna</title>
+<title>Mapa okolicy do chodzenia</title>
 <link rel="stylesheet" href="maplibre-gl.css">
 <style>
 html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10294f}
@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 </head>
 <body>
 <div id="map"></div>
-<div id="pasek"><b data-t="t">Mapa okolicy do chodzenia</b><span data-t="s">Wersja próbna do oceny wyglądu. 20 × 20 km wokół Łupawska.</span></div>
+<div id="pasek"><b data-t="t">Mapa okolicy do chodzenia</b><span data-t="s">20 × 20 km wokół Łupawska.</span></div>
 <button id="b-ja" aria-label="Tu jestem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="#10294f"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 <div id="info" role="status"></div>
 <div id="dol"><button id="b-pole" data-t="pole">Pole namiotowe</button><button id="b-okolica" class="j" data-t="okol">Cała okolica</button><button id="b-off" class="j"></button></div>
@@ -66,21 +66,21 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 // Język: z adresu (?l=en / ?l=de, tak otwiera mapę przewodnik), domyślnie polski.
 const JEZ = (location.search.match(/[?&]l=(en|de)/) || [])[1] || "pl";
 const TX = {
-  pl: { t: "Mapa okolicy do chodzenia", s: "Wersja próbna do oceny wyglądu. 20 × 20 km wokół Łupawska.", pole: "Pole namiotowe", okol: "Cała okolica", leg: "Legenda",
+  pl: { t: "Mapa okolicy do chodzenia", s: "20 × 20 km wokół Łupawska. Drogi leśne, ścieżki, miejsca z przewodnika.", pole: "Pole namiotowe", okol: "Cała okolica", leg: "Legenda",
     zobacz: "co zobaczyć", rob: "co robić", jedz: "gdzie zjeść", spij: "nocleg", sklep: "sklep, paliwo", info: "informacja", rower: "trasa rowerowa", lesna: "droga leśna", sciezka: "ścieżka", pomost: "pomost", rezerwat: "rezerwat",
     opis: "Opis miejsca", prowadz: "Prowadź", nast: "Następne ({i} z {n})", zamknij: "Zamknij", ja: "Tu jestem", domek: "Pole namiotowe eKajaki",
     blad1: "Ta przeglądarka nie potrafi narysować mapy.", blad2: "Napisz nam, na jakim telefonie to widzisz.",
     szukam: "Szukam pozycji…", brakGeo: "Ta przeglądarka nie podaje pozycji.", poza: "Jesteś poza obszarem tej mapy — około {km} km od pola namiotowego. Na miejscu przycisk pokaże, gdzie stoisz.",
     odmowa: "Telefon nie pozwolił tej stronie odczytać pozycji. iPhone: Ustawienia → Prywatność i ochrona → Usługi lokalizacji → Witryny Safari → „Podczas używania”. Potem odśwież stronę.", brakPoz: "Nie udało się ustalić pozycji. Spróbuj pod gołym niebem i naciśnij jeszcze raz.",
     offJest: "✓ Działa bez zasięgu", offZapisz: "Zapisz mapę w telefonie", offTrwa: "Zapisuję… ", offOk: "Mapa jest zapisana w telefonie. Zadziała także w lesie bez zasięgu.", offBlad: "Nie udało się zapisać całej mapy. Spróbuj jeszcze raz przy lepszym zasięgu albo przez Wi-Fi.", offZnow: "Mapa jest zapisana w telefonie. Naciśnij jeszcze raz, żeby pobrać ją na nowo.", rzezba: "rzeźba terenu: GUGiK" },
-  en: { t: "Walking map of the area", s: "Trial version. 20 × 20 km around Łupawsko.", pole: "Campsite", okol: "Whole area", leg: "Legend",
+  en: { t: "Walking map of the area", s: "20 × 20 km around Łupawsko. Forest roads, paths, places from the guide.", pole: "Campsite", okol: "Whole area", leg: "Legend",
     zobacz: "sights", rob: "things to do", jedz: "food", spij: "accommodation", sklep: "shop, fuel", info: "information", rower: "cycle route", lesna: "forest road", sciezka: "path", pomost: "jetty", rezerwat: "nature reserve",
     opis: "About this place", prowadz: "Directions", nast: "Next ({i} of {n})", zamknij: "Close", ja: "My location", domek: "eKajaki campsite",
     blad1: "This browser cannot draw the map.", blad2: "Please tell us which phone you are using.",
     szukam: "Finding your location…", brakGeo: "This browser does not provide a location.", poza: "You are outside this map — about {km} km from the campsite. Once you are here, the button will show where you stand.",
     odmowa: "Your phone did not let this page read your location. iPhone: Settings → Privacy & Security → Location Services → Safari Websites → “While Using the App”. Then reload the page.", brakPoz: "Could not find your location. Try under open sky and press again.",
     offJest: "✓ Works offline", offZapisz: "Save map to phone", offTrwa: "Saving… ", offOk: "The map is saved on your phone. It will also work in the forest with no signal.", offBlad: "The whole map could not be saved. Try again with a better signal or on Wi-Fi.", offZnow: "The map is saved on your phone. Press again to download it afresh.", rzezba: "terrain: GUGiK" },
-  de: { t: "Wanderkarte der Umgebung", s: "Testversion. 20 × 20 km rund um Łupawsko.", pole: "Campingplatz", okol: "Ganze Umgebung", leg: "Legende",
+  de: { t: "Wanderkarte der Umgebung", s: "20 × 20 km rund um Łupawsko. Waldwege, Pfade, Orte aus dem Reiseführer.", pole: "Campingplatz", okol: "Ganze Umgebung", leg: "Legende",
     zobacz: "Sehenswertes", rob: "Aktivitäten", jedz: "Essen", spij: "Unterkunft", sklep: "Laden, Tanken", info: "Information", rower: "Radroute", lesna: "Waldweg", sciezka: "Pfad", pomost: "Steg", rezerwat: "Naturschutzgebiet",
     opis: "Mehr zum Ort", prowadz: "Route", nast: "Weiter ({i} von {n})", zamknij: "Schließen", ja: "Mein Standort", domek: "Campingplatz eKajaki",
     blad1: "Dieser Browser kann die Karte nicht darstellen.", blad2: "Bitte schreiben Sie uns, welches Telefon Sie verwenden.",

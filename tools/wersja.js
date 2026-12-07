@@ -17,3 +17,5 @@ var ile=0;
   if(n){fs.writeFileSync(p,t.split(stary).join(nowy));ile+=n;console.log(f+": "+n);}
 });
 console.log(stary+" -> "+nowy+" ("+ile+" miejsc)");
+/* przy każdym wydaniu odśwież punkty i listę plików mapy do chodzenia */
+try{require("child_process").execFileSync(process.execPath,[path.join(__dirname,"mapa-punkty.js")],{stdio:"inherit"});}catch(e){console.error("UWAGA: tools/mapa-punkty.js nie powiodło się");process.exit(1);}
