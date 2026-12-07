@@ -16,7 +16,13 @@ function isTrail(o){var n=String(o&&o.n||"");return /(ścieżk|szlak|trasa rower
 function roadKm(o){var D=window.DROGI;if(!D||!o.ll)return null;var r=D[(+o.ll[0]).toFixed(5)+","+(+o.ll[1]).toFixed(5)];return r?r[0]:null;}
 function dOf(o){if(!o.ll)return ORIGIN_ME?null:(o.km==null?null:o.km); if(ORIGIN_ME||isTrail(o))return dist(o.ll); var r=roadKm(o); return r!=null?r:dist(o.ll)*1.3;}
 function roadMin(o){var D=window.DROGI;if(!D||!o.ll||ORIGIN_ME||isTrail(o))return null;var r=D[(+o.ll[0]).toFixed(5)+","+(+o.ll[1]).toFixed(5)];return r&&r[1]?r[1]:null;}
-function km(o){var k=dOf(o); if(k==null)return null; var m=roadMin(o); return (k<1.5?T("lt2"):T("ok")+Math.round(k)+" km")+(m&&k>=1.5?" · "+T("ok")+m+T("minDrive"):"");}
+/* do 5 km od bazy: czas pieszo (4,5 km/h) i rowerem (15 km/h) zamiast czasu jazdy autem; od pozycji gościa – bez czasów */
+/* cele na wodzie albo obejmujące bazę: czas dojścia nie ma sensu */
+var BEZ_PIESZO={"Jezioro Jasień":1,"Wrak kutra na Jasieniu Południowym":1,"Park Krajobrazowy „Dolina Słupi”":1};
+function r5(x){return x<10?Math.max(1,Math.round(x)):Math.round(x/5)*5;}
+function km(o){var k=dOf(o); if(k==null)return null; var m=roadMin(o);
+  if(!ORIGIN_ME&&k>=0.1&&k<=5&&T("minWalk")&&!BEZ_PIESZO[o._orig||o.n])return (k<1?Math.round(k*10)*100+" m":T("ok")+(Math.round(k*2)/2).toString().replace(".",LANG==="en"?".":",")+" km")+" · "+T("ok")+r5(k/4.5*60)+T("minWalk")+(k>=1?" · "+T("ok")+r5(k/15*60)+T("minBike"):"");
+  return (k<1.5?T("lt2"):T("ok")+Math.round(k)+" km")+(m&&k>=1.5?" · "+T("ok")+m+T("minDrive"):"");}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
 function telFmt(t){return t.replace(/^\+48\s?/,"");}
 function norm(s){return String(s||"").toLowerCase().replace(/ł/g,"l").normalize("NFD").replace(/[̀-ͯ]/g,"");}
