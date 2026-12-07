@@ -9,7 +9,7 @@
 <style>
 html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#10294f}
 #map{position:absolute;inset:0}
-#pasek{position:absolute;left:8px;right:56px;top:calc(8px + env(safe-area-inset-top));z-index:5;background:rgba(255,255,255,.94);border-radius:12px;padding:8px 12px;box-shadow:0 4px 18px -8px rgba(15,35,66,.5)}
+#pasek{position:absolute;left:8px;right:60px;top:calc(8px + env(safe-area-inset-top));z-index:5;background:rgba(255,255,255,.94);border-radius:12px;padding:8px 12px;box-shadow:0 4px 18px -8px rgba(15,35,66,.5)}
 #pasek b{display:block;font-size:.95rem}
 #pasek span{font-size:.8rem;color:#4b5d78}
 #dol{position:absolute;left:8px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;flex-wrap:wrap}
@@ -19,12 +19,19 @@ html,body{margin:0;height:100%;font:15px/1.35 system-ui,-apple-system,"Segoe UI"
 #leg div{display:flex;align-items:center;gap:8px;margin:2px 0}
 #leg i{display:inline-block;width:26px;height:0;border-top:3px solid}
 #blad{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:24px;background:#f6f4ee;text-align:center}
+#info{position:absolute;left:8px;right:8px;top:calc(96px + env(safe-area-inset-top));z-index:6;display:none;background:#10294f;color:#fff;border-radius:12px;padding:10px 12px;font-size:.88rem;box-shadow:0 4px 18px -8px rgba(15,35,66,.6)}
+#b-ja{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:5;width:44px;height:44px;border:0;border-radius:12px;background:#fff;box-shadow:0 4px 14px -6px rgba(15,35,66,.6);padding:0}
+#b-ja svg{width:24px;height:24px;vertical-align:middle;fill:none;stroke:#10294f;stroke-width:2}
+#b-ja.on svg{stroke:#1a73e8}
+.ja{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35),0 2px 6px rgba(0,0,0,.4)}
 .dom{width:30px;height:30px;border-radius:50%;background:#f2c230;border:3px solid #10294f;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
 <div id="map"></div>
 <div id="pasek"><b>Mapa okolicy do chodzenia</b><span>Wersja próbna do oceny wyglądu. 20 × 20 km wokół Łupawska.</span></div>
+<button id="b-ja" aria-label="Tu jestem"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6" fill="#10294f"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+<div id="info" role="status"></div>
 <div id="dol"><button id="b-pole">Pole namiotowe</button><button id="b-okolica" class="j">Cała okolica</button></div>
 <div id="leg">
   <div><i style="border-color:#8a5a2b"></i>droga leśna</div>
@@ -82,6 +89,7 @@ try {
         paint: { "line-color": "#2f7d4f", "line-width": 1.6, "line-dasharray": [3, 2], "line-opacity": .8 } });
       continue;
     }
+    if (l.id === "water" && !styl.some((x) => x.id === "cien")) styl.push({ id: "cien", type: "raster", source: "cien", paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 12, .85, 16, .5], "raster-fade-duration": 0 } });
     if (l.id === "buildings") l.paint = { "fill-color": "#b9a98f", "fill-opacity": .9 };
     if (l.id === "roads_pier") l.paint["line-width"] = SZER(1, 7);
     if (l.id === "roads_labels_minor") l.minzoom = 14;
@@ -90,11 +98,35 @@ try {
 
   const map = window.map = new ml.Map({
     container: "map", center: POLE, zoom: 14.2, minZoom: 10, maxZoom: 18, attributionControl: { compact: true },
-    maxBounds: [[17.30, 54.12], [17.88, 54.43]],
+    maxBounds: [[17.436, 54.187], [17.744, 54.367]],
     style: { version: 8, glyphs: BAZA + "fonts/{fontstack}/{range}.pbf", sprite: BAZA + "sprites/light",
-      sources: { protomaps: { type: "vector", url: "pmtiles://" + BAZA + "lupawsko-20km.pmtiles", attribution: "© OpenStreetMap" } }, layers: styl }
+      sources: { protomaps: { type: "vector", url: "pmtiles://" + BAZA + "lupawsko-20km.pmtiles", attribution: "© OpenStreetMap" },
+        cien: { type: "raster", tiles: [BAZA + "cien/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: 10, maxzoom: 13, bounds: [17.436, 54.187, 17.744, 54.367], attribution: "rzeźba terenu: GUGiK" } }, layers: styl }
   });
-  map.addControl(new ml.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserHeading: true }), "top-right");
+  // Własny przycisk pozycji: kontrolka biblioteki wyłącza się bez słowa, gdy telefon jest poza obszarem mapy albo bez zgody.
+  const info = document.getElementById("info"), bja = document.getElementById("b-ja");
+  let infoT = 0, sledz = null, ja = null, pierwszy = true;
+  function powiedz(t) { info.textContent = t; info.style.display = "block"; clearTimeout(infoT); infoT = setTimeout(() => { info.style.display = "none"; }, 9000); }
+  function km(a, b) { const r = Math.PI / 180, x = (b[0] - a[0]) * r * Math.cos((a[1] + b[1]) / 2 * r), y = (b[1] - a[1]) * r; return Math.sqrt(x * x + y * y) * 6371; }
+  function stop() { if (sledz !== null) navigator.geolocation.clearWatch(sledz); sledz = null; bja.classList.remove("on"); }
+  bja.onclick = () => {
+    if (!navigator.geolocation) { powiedz("Ta przeglądarka nie podaje pozycji."); return; }
+    if (sledz !== null && ja) { map.flyTo({ center: ja.getLngLat(), zoom: Math.max(map.getZoom(), 15) }); return; }
+    pierwszy = true; bja.classList.add("on"); powiedz("Szukam pozycji…");
+    sledz = navigator.geolocation.watchPosition((p) => {
+      const tu = [p.coords.longitude, p.coords.latitude];
+      if (tu[0] < 17.436 || tu[0] > 17.744 || tu[1] < 54.187 || tu[1] > 54.367) {
+        stop(); if (ja) { ja.remove(); ja = null; }
+        powiedz("Jesteś poza obszarem tej mapy — około " + Math.round(km(tu, POLE)) + " km od pola namiotowego. Na miejscu przycisk pokaże, gdzie stoisz."); return;
+      }
+      if (!ja) { const e = document.createElement("div"); e.className = "ja"; ja = new ml.Marker({ element: e }).setLngLat(tu).addTo(map); } else ja.setLngLat(tu);
+      if (pierwszy) { pierwszy = false; info.style.display = "none"; map.flyTo({ center: tu, zoom: Math.max(map.getZoom(), 15) }); }
+    }, (e) => {
+      stop();
+      powiedz(e.code === 1 ? "Telefon nie pozwolił tej stronie odczytać pozycji. iPhone: Ustawienia → Prywatność i ochrona → Usługi lokalizacji → Witryny Safari → „Podczas używania”. Potem odśwież stronę."
+        : "Nie udało się ustalić pozycji. Spróbuj pod gołym niebem i naciśnij jeszcze raz.");
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  };
   map.addControl(new ml.ScaleControl({ unit: "metric" }));
   const dom = document.createElement("div"); dom.className = "dom"; dom.title = "Pole namiotowe eKajaki";
   new ml.Marker({ element: dom }).setLngLat(POLE).addTo(map);
