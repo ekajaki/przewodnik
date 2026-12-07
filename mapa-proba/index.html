@@ -96,11 +96,18 @@ try {
     styl.push(l);
   }
 
+  // Nazwy wysp jeziora Jasień — te same, co na stronie jeziora (źródło: mapy/jezioro-jasien, warstwa wyspy).
+  const WYSPY = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"n":"Wyspa owcza","w":1},"geometry":{"type":"Point","coordinates":[17.59336,54.26984]}},{"type":"Feature","properties":{"n":"Wyspa z ogonem","w":0},"geometry":{"type":"Point","coordinates":[17.60209,54.27398]}},{"type":"Feature","properties":{"n":"Szósta wyspa","w":0},"geometry":{"type":"Point","coordinates":[17.60804,54.27083]}},{"type":"Feature","properties":{"n":"Ostatnia wyspa","w":0},"geometry":{"type":"Point","coordinates":[17.60896,54.27376]}},{"type":"Feature","properties":{"n":"Wyspa kormoranów","w":1},"geometry":{"type":"Point","coordinates":[17.60424,54.27715]}},{"type":"Feature","properties":{"n":"Wyspa z kutrem","w":1},"geometry":{"type":"Point","coordinates":[17.60655,54.28225]}},{"type":"Feature","properties":{"n":"Pierwsza wyspa","w":0},"geometry":{"type":"Point","coordinates":[17.61282,54.29627]}},{"type":"Feature","properties":{"n":"Druga wyspa","w":0},"geometry":{"type":"Point","coordinates":[17.61458,54.29847]}}]};
+  styl.push({ id: "wyspy_nazwy", type: "symbol", source: "wyspy", minzoom: 12.5,
+    filter: ["any", ["==", ["get", "w"], 1], [">=", ["zoom"], 13.6]],
+    layout: { "text-field": ["get", "n"], "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 12.5, 10.5, 16, 14], "text-max-width": 5, "text-padding": 2 },
+    paint: { "text-color": "#2f5a2a", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
   const map = window.map = new ml.Map({
     container: "map", center: POLE, zoom: 14.2, minZoom: 10, maxZoom: 18, attributionControl: { compact: true },
     maxBounds: [[17.436, 54.187], [17.744, 54.367]],
     style: { version: 8, glyphs: BAZA + "fonts/{fontstack}/{range}.pbf", sprite: BAZA + "sprites/light",
       sources: { protomaps: { type: "vector", url: "pmtiles://" + BAZA + "lupawsko-20km.pmtiles", attribution: "© OpenStreetMap" },
+        wyspy: { type: "geojson", data: WYSPY },
         cien: { type: "raster", tiles: [BAZA + "cien/{z}/{x}/{y}.webp"], tileSize: 256, minzoom: 10, maxzoom: 13, bounds: [17.436, 54.187, 17.744, 54.367], attribution: "rzeźba terenu: GUGiK" } }, layers: styl }
   });
   // Własny przycisk pozycji: kontrolka biblioteki wyłącza się bez słowa, gdy telefon jest poza obszarem mapy albo bez zgody.
