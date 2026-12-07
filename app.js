@@ -583,6 +583,7 @@ function mfsDraw(){if(mfsLast&&!$("mfs-sheet").hidden)mfsNear(mfsLast);}
 function mfsChips(){var el=$("mfs-chips");
   el.innerHTML=mfsCats().map(function(c){return '<button type="button" class="mfs-chip'+(mfsOn[c[0]]?" on":"")+'" data-mfsc="'+c[0]+'" aria-pressed="'+(mfsOn[c[0]]?"true":"false")+'"><span class="mfs-cd" style="background:'+c[1]+'"></span>'+esc(mfsLabel(c[0]))+'</button>';}).join("");}
 function openMapFS(){
+  zlicz("mapa","duza");
   if(typeof L==="undefined")return;
   var ov=$("mapfs");
   if(!ov){document.body.insertAdjacentHTML("beforeend",'<div id="mapfs" class="bikefs" role="dialog" aria-modal="true" aria-labelledby="mapfs-t">'+
@@ -894,8 +895,19 @@ var OXT={pl:{summer:"tylko latem",offH:"Bez zasięgu nad wodą?",offL:"Zapisz pr
 function OX(){return OXT[LANG]||OXT.pl;}
 
 /* ---------- Linki do ekajaki.pl, kaszubskierowery.pl, lupawsko.com: oznaczenie, że gość przyszedł z przewodnika ---------- */
+/* ---------- Licznik bez ciasteczek: same sumy dzienne w bazie (dzień, zdarzenie, klucz, język) – nic o osobie, nic w telefonie ---------- */
+function zlicz(z,k){try{var c=window.PRZEWODNIK_SUPABASE;if(!c||!c.url||!c.key||navigator.onLine===false||!/^przewodnik\.lupawsko\.com$/.test(location.hostname))return;
+  fetch(c.url.replace(/\/+$/,"")+"/rest/v1/rpc/przewodnik_zlicz",{method:"POST",keepalive:true,headers:{apikey:c.key,Authorization:"Bearer "+c.key,"Content-Type":"application/json"},
+    body:JSON.stringify({p_zdarzenie:z,p_klucz:String(k||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,40),p_jezyk:LANG})}).catch(function(){});}catch(e){}}
+(function(){var z=(location.search.match(/[?&]z=([A-Za-z0-9_-]{1,40})/)||[])[1],r=document.referrer||"";
+  zlicz("wejscie",z?z:!r?"brak":/przewodnik\.lupawsko\.com\/miejsca\//.test(r)?"strony-miejsc":/przewodnik\.lupawsko\.com/.test(r)?"przewodnik":/(ekajaki\.(pl|com|de)|lupawsko\.com|kaszubskierowery\.pl)/.test(r)?"wlasne-strony":/google\./.test(r)?"google":"inne");})();
+function linkKlucz(h){var L=window.LINKI||{},b=String(h).split("?")[0],k,l;for(k in L)for(l in L[k])if(String(L[k][l]).split("?")[0]===b)return k;return "www";}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
-  var h=a.getAttribute("href");if(!/^https?:\/\/(www\.)?(ekajaki\.(pl|com|de)|kaszubskierowery\.pl|lupawsko\.com)(\/|$|\?|#)/i.test(h)||/utm_source=/.test(h))return;
+  var h=a.getAttribute("href");
+  if(/^tel:/.test(h)){if(window.POBYT&&h.replace(/[^\d+]/g,"")===String(POBYT.tel).replace(/[^\d+]/g,""))zlicz("telefon","gospodarz");return;}
+  if(/google\.[a-z.]+\/maps/.test(h)){zlicz("prowadz",/travelmode=walking/.test(h)?"pieszo":/travelmode=bicycling/.test(h)?"rower":"auto");return;}
+  if(/^https?:\/\/(www\.)?(ekajaki\.(pl|com|de)|kaszubskierowery\.pl|lupawsko\.com)(\/|$|\?|#)/i.test(h))zlicz("oferta",linkKlucz(h));
+  if(!/^https?:\/\/(www\.)?(ekajaki\.(pl|com|de)|kaszubskierowery\.pl|lupawsko\.com)(\/|$|\?|#)/i.test(h)||/utm_source=/.test(h))return;
   try{var u=new URL(h);u.searchParams.set("utm_source","przewodnik");u.searchParams.set("utm_medium","referral");u.searchParams.set("utm_campaign","przewodnik-lupawsko");a.href=u.toString();}catch(er){}
 },true);
 
