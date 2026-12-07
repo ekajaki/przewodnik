@@ -116,7 +116,7 @@ function card(o0,opts){
   if(!opts.noReport)h+='<a class="report" href="mailto:info@ekajaki.pl?subject='+encodeURIComponent(T("repS")+o0.n)+'&body='+encodeURIComponent(T("repB"))+'">'+esc(T("rep"))+'</a>';
   return h+'</article>';
 }
-/* wiersz „U gospodarzy”: własna usługa tam, gdzie opis sam do niej prowadzi (dane: window.GOSP) */
+/* wiersz własnej oferty z etykietą „eKajaki”: własna usługa tam, gdzie opis sam do niej prowadzi (dane: window.GOSP) */
 function gospRow(mapa,nazwa){
   var G=window.GOSP, k=G&&mapa&&mapa[nazwa], w=k&&G.wiersze[k]; if(!w)return "";
   var u=linkWl(w.l);

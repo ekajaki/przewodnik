@@ -614,7 +614,7 @@ window.LINKI={
 /* karta (polska nazwa) -> klucz z LINKI; przycisk dostaje napis „Zapytaj” */
 window.LINKI_KART={"Spływy kajakami – eKajaki.pl":"splywy","ekajaki.pl – pole namiotowe i pokoje":"nocleg","Sauna fińska nad Jeziorem Jasień – eKajaki.pl":"sauna","Wypożyczalnia sprzętu wodnego – eKajaki.pl":"sprzet","Wypożyczalnia rowerów – eKajaki.pl":"rower"};
 
-/* ---------- Wiersz „U gospodarzy” w kartach miejsc i planach (R-470, M56) ----------
+/* ---------- Wiersz własnej oferty (etykieta „eKajaki”) w kartach miejsc i planach (R-470, M56) ----------
    Tylko tam, gdzie opis sam prowadzi do własnej usługi. Ceny wyłącznie z kart usług (stan 7.12.2026).
    wiersze: klucz -> {l: klucz z LINKI, pl, en, de}; karty/plany: polska nazwa -> klucz wiersza. */
 window.GOSP={
@@ -622,8 +622,8 @@ window.GOSP={
     sprzet:{l:"sprzet",pl:"Kajak, deskę SUP i rower wodny wypożyczysz na przystani przy polu, od 20 zł/godz.",en:"Kayaks, SUP boards and pedal boats are hired at the jetty by the campsite, from PLN 20 per hour.",de:"Kajak, SUP-Board und Tretboot leihst du am Steg beim Zeltplatz, ab 20 zł pro Stunde."},
     wrak:{l:"sprzet",pl:"Do wraku dopłyniesz kajakiem albo na desce SUP z przystani przy polu.",en:"You can paddle to the wreck by kayak or SUP board from the jetty by the campsite.",de:"Zum Wrack paddelst du mit Kajak oder SUP-Board vom Steg beim Zeltplatz."},
     rower:{l:"rower",pl:"Rower wypożyczysz na polu w Łupawsku: 30 zł do 3 godzin, 60 zł za dobę, kask w cenie.",en:"Bikes are hired at the campsite in Łupawsko: PLN 30 for up to 3 hours, PLN 60 per day, helmet included.",de:"Fahrräder leihst du auf dem Zeltplatz in Łupawsko: 30 zł bis 3 Stunden, 60 zł pro Tag, Helm inklusive."},
-    splyw:{l:"splywy",pl:"Spływ Łupawą z kajakami i dowozem organizuje eKajaki z Łupawska.",en:"Kayak trips on the Łupawa, with boats and transport, are run by eKajaki from Łupawsko.",de:"Kanutouren auf der Łupawa mit Booten und Transfer organisiert eKajaki aus Łupawsko."},
-    kozin:{l:"splywy",pl:"Tu kończy się spływ Obrowo–Kozin. Kajaki i dowóz: eKajaki z Łupawska.",en:"The Obrowo–Kozin kayak trip ends here. Boats and transport: eKajaki from Łupawsko.",de:"Hier endet die Kanutour Obrowo–Kozin. Boote und Transfer: eKajaki aus Łupawsko."}
+    splyw:{l:"splywy",pl:"Spływ Łupawą z kajakami i dowozem zamówisz w bazie w Łupawsku.",en:"Kayak trips on the Łupawa, with boats and transport, are booked at the base in Łupawsko.",de:"Kanutouren auf der Łupawa mit Booten und Transfer buchst du an der Basis in Łupawsko."},
+    kozin:{l:"splywy",pl:"Tu kończy się spływ Obrowo–Kozin. Kajaki i dowóz zamówisz w bazie w Łupawsku.",en:"The Obrowo–Kozin kayak trip ends here. Boats and transport are booked at the base in Łupawsko.",de:"Hier endet die Kanutour Obrowo–Kozin. Boote und Transfer buchst du an der Basis in Łupawsko."}
   },
   karty:{
     "Jezioro Jasień":"sprzet",
