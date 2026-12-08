@@ -283,11 +283,14 @@ function pobytBox(it) {
   let h = "", p = "", a = "";
   if (it.base === "imprezy" && o.od) {
     h = "Nocleg na czas imprezy";
-    p = `Pole namiotowe i pokoje w Łupawsku${kmS ? ", " + kmS + " od miejsca imprezy" : ""}${pole ? ", nocleg od " + pole.replace("/os.", " za osobę") : ""}.` + (o.od >= today ? " Formularz otworzy się z datami imprezy." : "");
-    a = nocleg("Sprawdź termin", o.od >= today ? "date_from=" + o.od + "&date_to=" + plusDzien(o.do || o.od) : "");
+    /* pole namiotowe od maja do września, zimą tylko pokoje (Andrzej, 8.12.2026) */
+    const mies = +o.od.slice(5, 7), sezonPola = mies >= 5 && mies <= 9;
+    p = (sezonPola ? `Pole namiotowe i pokoje w Łupawsku${kmS ? ", " + kmS + " od miejsca imprezy" : ""}${pole ? ", pole od " + pole.replace("/os.", " za osobę") : ""}.`
+                   : `Pokoje w Łupawsku${kmS ? ", " + kmS + " od miejsca imprezy" : ""} (pole namiotowe działa od maja do września).`) + (o.od >= today ? " Formularz otworzy się z datami imprezy." : "");
+    a = btn("Sprawdź termin", linkUtm("nocleg", it.file, (o.od >= today ? "date_from=" + o.od + "&date_to=" + plusDzien(o.do || o.od) : "")).replace("nocleg=pole", sezonPola ? "nocleg=pole" : "nocleg=pokoj2"), true);
   } else if (JASIEN_KARTY.indexOf(n) >= 0) {
     h = "Chcesz wypłynąć na to jezioro?";
-    p = (G.sprzet ? G.sprzet.pl.replace("na przystani przy polu", "na przystani eKajaki przy polu w Łupawsku") : "") + (pole ? " Nocleg nad jeziorem: pole namiotowe od " + pole.replace("/os.", " za osobę") + "." : "");
+    p = (G.sprzet ? G.sprzet.pl.replace("na przystani przy polu", "na przystani eKajaki przy polu w Łupawsku") : "") + (pole ? " Nocleg nad jeziorem: pokoje przez cały rok, pole namiotowe od maja do września, od " + pole.replace("/os.", " za osobę") + "." : "");
     a = btn("Sprzęt i ceny", linkUtm("sprzet", it.file), true) + btn("Interaktywna mapa jeziora", "https://jasien.lupawsko.com/") + nocleg();
   } else if ((km == null || km <= 40) && (o.c || []).indexOf("woda") >= 0 && /Łupaw(a|ą|y|ę)(?![a-ząćęłńóśźż])|Słupi(?![a-ząćęłńóśźż])|Słupią/.test(n)) {
     h = "Spływ kajakowy w okolicy";
@@ -298,11 +301,11 @@ function pobytBox(it) {
     p = G.rower.pl.replace("na polu w Łupawsku", "na polu w Łupawsku" + (kmS ? " (" + kmS + " stąd)" : ""));
     a = btn("Rowery", (ctx.LINKI.rower || {}).pl, true);
   } else if (km != null && km > 40) {
-    h = ""; p = `Nocleg na Kaszubach${kmS ? ", " + kmS + " stąd" : ""}: pole namiotowe i pokoje nad Jeziorem Jasień${pole ? ", od " + pole.replace("/os.", " za osobę") : ""}.`;
+    h = ""; p = `Nocleg na Kaszubach${kmS ? ", " + kmS + " stąd" : ""}: pokoje przez cały rok, pole namiotowe od maja do września${pole ? " (od " + pole.replace("/os.", " za osobę") + ")" : ""}, nad Jeziorem Jasień.`;
     a = nocleg("Sprawdź termin");
   } else {
     h = "Planujesz pobyt w okolicy?";
-    p = `Ten przewodnik przygotowało eKajaki z Łupawska. Pole namiotowe i pokoje nad Jeziorem Jasień${kmS ? " są " + kmS + " od tego miejsca" : ""}${pole ? ", nocleg od " + pole.replace("/os.", " za osobę") : ""}. Na miejscu wypożyczysz kajak, deskę SUP i rower wodny${sprzet ? " (od " + sprzet + ")" : ""} oraz rower; jest też sauna nad jeziorem.`;
+    p = `Ten przewodnik przygotowało eKajaki z Łupawska. Nocleg nad Jeziorem Jasień${kmS ? ", " + kmS + " od tego miejsca" : ""}: pokoje przez cały rok, pole namiotowe od maja do września${pole ? " (od " + pole.replace("/os.", " za osobę") + ")" : ""}. Na miejscu wypożyczysz kajak, deskę SUP i rower wodny${sprzet ? " (od " + sprzet + ")" : ""} oraz rower; jest też sauna nad jeziorem.`;
     a = nocleg() + btn("Sprzęt wodny", linkUtm("sprzet", it.file)) + btn("Rowery", (ctx.LINKI.rower || {}).pl);
   }
   const data = (ctx.POBYT || {}).ofertaData;
