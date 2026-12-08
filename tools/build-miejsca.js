@@ -183,7 +183,8 @@ main,footer{max-width:720px;margin:0 auto;padding:0 16px}h1,h2{font-family:Fraun
 figure{margin:12px 0}figure img{width:100%;height:auto;border-radius:12px;display:block;background:var(--bg2)}figcaption{font-size:.75rem;color:var(--mut);margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:0;list-style:none}.chips li{background:var(--chip);border-radius:99px;padding:2px 10px;font-size:.85rem}.chips .w{background:var(--warn)}
 dl.inf{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0}dl.inf dt{font-weight:700}dl.inf dd{margin:0;overflow-wrap:anywhere}
-.box{background:var(--bg2);border-radius:12px;padding:12px 16px;margin:16px 0}.box p{margin:.3em 0}.box h2{margin:.2em 0 .4em}.sm{font-size:.85rem;color:var(--mut)}
+.box{background:var(--bg2);border-radius:12px;padding:12px 16px;margin:16px 0}.box p{margin:.3em 0}.box h2{margin:.2em 0 .4em}
+.pob{border-left:4px solid #c8102e}.pob .acts{margin:12px 0 4px}.pob .sm{color:var(--mut);font-size:.85rem}.sm{font-size:.85rem;color:var(--mut)}
 .when{font-weight:700}.acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.btn{display:inline-block;padding:10px 18px;border-radius:99px;border:2px solid var(--a);font-weight:700;text-decoration:none}.btn.p{background:var(--a);color:var(--on)}
 ul.ls{list-style:none;padding:0;margin:0}ul.ls li{border-bottom:1px solid var(--line)}ul.ls a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;text-decoration:none}ul.ls small{color:var(--mut);white-space:nowrap}ul.ls span small{display:block;white-space:normal}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 16px 40px;font-size:.9rem;color:var(--mut)}footer a{color:var(--mut)}`;
@@ -262,6 +263,51 @@ function mszeHtml(m) {
     (m.uw ? `<p class="sm">${esc(m.uw)}</p>` : "") + '<p class="sm">Sprawdzone w listopadzie 2026. Godziny mogą się zmienić – przed przyjazdem zajrzyj do ogłoszeń parafii.</p></section>';
 }
 
+/* ---------- R-470 M60: karta „Planujesz pobyt?” – sześć wariantów wg rodzaju miejsca (A7, rozdz. 6.7) ----------
+   Ceny i teksty z dane.js (POBYT.oferta, GOSP.wiersze), adresy z LINKI. Bez kart na stronach eKajaki i cudzych noclegów. */
+function ofertaOd(lk) { const x = ((ctx.POBYT || {}).oferta || []).find(y => y.lk === lk); return x ? x.od : ""; }
+function linkUtm(k, file, extra) {
+  const L = (ctx.LINKI || {})[k]; let u = L ? L.pl : ""; if (!u) return "";
+  return u + (u.indexOf("?") >= 0 ? "&" : "?") + (extra ? extra + "&" : "") + "utm_source=przewodnik&utm_medium=referral&utm_campaign=strony-miejsc&utm_content=" + encodeURIComponent(file);
+}
+function plusDzien(iso) { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+const JASIEN_KARTY = ["Jezioro Jasień", "Wrak kutra na Jasieniu Południowym"];
+function pobytBox(it) {
+  const o = it.o, n = o._orig || o.n;
+  if (it.base === "noclegi" || /ekajaki/i.test(n)) return "";
+  const km = o.ll ? kmBaza(o) : null, kmS = km == null ? "" : "ok. " + kmTxt(km);
+  const pole = ofertaOd("nocleg"), sprzet = ofertaOd("sprzet"), splyw = ofertaOd("splywy");
+  const G = ((ctx.GOSP || {}).wiersze || {});
+  const btn = (txt, href, p) => href ? `<a class="btn${p ? " p" : ""}" href="${esc(href)}" target="_blank" rel="noopener">${esc(txt)}</a>` : "";
+  const nocleg = (txt, extra) => btn(txt || "Sprawdź termin noclegu", linkUtm("nocleg", it.file, extra), true);
+  let h = "", p = "", a = "";
+  if (it.base === "imprezy" && o.od) {
+    h = "Nocleg na czas imprezy";
+    p = `Pole namiotowe i pokoje w Łupawsku${kmS ? ", " + kmS + " od miejsca imprezy" : ""}${pole ? ", nocleg od " + pole.replace("/os.", " za osobę") : ""}.` + (o.od >= today ? " Formularz otworzy się z datami imprezy." : "");
+    a = nocleg("Sprawdź termin", o.od >= today ? "date_from=" + o.od + "&date_to=" + plusDzien(o.do || o.od) : "");
+  } else if (JASIEN_KARTY.indexOf(n) >= 0) {
+    h = "Chcesz wypłynąć na to jezioro?";
+    p = (G.sprzet ? G.sprzet.pl.replace("na przystani przy polu", "na przystani eKajaki przy polu w Łupawsku") : "") + (pole ? " Nocleg nad jeziorem: pole namiotowe od " + pole.replace("/os.", " za osobę") + "." : "");
+    a = btn("Sprzęt i ceny", linkUtm("sprzet", it.file), true) + btn("Interaktywna mapa jeziora", "https://jasien.lupawsko.com/") + nocleg();
+  } else if ((km == null || km <= 40) && (o.c || []).indexOf("woda") >= 0 && /Łupaw(a|ą|y|ę)(?![a-ząćęłńóśźż])|Słupi(?![a-ząćęłńóśźż])|Słupią/.test(n)) {
+    h = "Spływ kajakowy w okolicy";
+    p = "Spływy kajakowe z kajakami i dowozem organizuje eKajaki z Łupawska" + (splyw ? ", od " + splyw.replace("/os.", " za osobę") : "") + ".";
+    a = btn("Zapytaj o spływ", linkUtm("splywy", it.file), true);
+  } else if (isTrail(o) && G.rower) {
+    h = "Rower na tę trasę";
+    p = G.rower.pl.replace("na polu w Łupawsku", "na polu w Łupawsku" + (kmS ? " (" + kmS + " stąd)" : ""));
+    a = btn("Rowery", (ctx.LINKI.rower || {}).pl, true);
+  } else if (km != null && km > 40) {
+    h = ""; p = `Nocleg na Kaszubach${kmS ? ", " + kmS + " stąd" : ""}: pole namiotowe i pokoje nad Jeziorem Jasień${pole ? ", od " + pole.replace("/os.", " za osobę") : ""}.`;
+    a = nocleg("Sprawdź termin");
+  } else {
+    h = "Planujesz pobyt w okolicy?";
+    p = `Ten przewodnik przygotowało eKajaki z Łupawska. Pole namiotowe i pokoje nad Jeziorem Jasień${kmS ? " są " + kmS + " od tego miejsca" : ""}${pole ? ", nocleg od " + pole.replace("/os.", " za osobę") : ""}. Na miejscu wypożyczysz kajak, deskę SUP i rower wodny${sprzet ? " (od " + sprzet + ")" : ""} oraz rower; jest też sauna nad jeziorem.`;
+    a = nocleg() + btn("Sprzęt wodny", linkUtm("sprzet", it.file)) + btn("Rowery", (ctx.LINKI.rower || {}).pl);
+  }
+  const data = (ctx.POBYT || {}).ofertaData;
+  return `<section class="box pob">${h ? `<h2>${esc(h)}</h2>` : ""}<p>${esc(p)}</p><div class="acts">${a}</div>${data ? `<p class="sm">Ceny: stan na ${esc(data)}.</p>` : ""}</section>\n`;
+}
 function placePage(it, all) {
   const o = it.o, S = SECTIONS[it.sec], url = SITE + "/miejsca/" + it.file + ".html";
   const loc = locality(o.p), ph = photoOf(o);
@@ -309,6 +355,7 @@ function placePage(it, all) {
   if (o.msze) b += mszeHtml(o.msze) + "\n";
   b += '<div class="acts">' + (o.acc === "zakaz" ? "" : `<a class="btn p" href="${esc(mapsUrl(o))}" target="_blank" rel="noopener">Prowadź</a>`) +
     `<a class="btn" href="/#${esc(it.base === "noclegi" ? "info" : it.sec)}/${esc(slug(o._orig || o.n))}">Otwórz w przewodniku</a></div>\n</article>\n`;
+  b += pobytBox(it);
   if (o.ll) {
     const near = all.filter(x => x !== it && x.o.ll && x.o.n !== o.n).map(x => ({ x, d: dist(o.ll, x.o.ll) })).sort((a, c) => a.d - c.d).slice(0, 6);
     if (near.length) b += '<section><h2>W pobliżu</h2><ul class="ls">' + near.map(n => `<li><a href="/miejsca/${esc(n.x.file)}.html"><span>${esc(n.x.o.n)}<small>${esc(SECTIONS[n.x.sec].name)}</small></span><small>${esc(kmTxt(n.d))}</small></a></li>`).join("") + "</ul></section>\n";
