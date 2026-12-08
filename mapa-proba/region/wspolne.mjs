@@ -228,10 +228,12 @@ function stylCieply(o) {
     { "text-field": ["get", "name"], "text-font": ["Lora Medium"], "text-size": 12.5, "text-max-width": 7, "text-padding": 4, "text-letter-spacing": .04 },
     halo(K.przys, K.obw, 1.6), { minzoom: 12.5 });
   const GMINY = ["literal", o.gminy || []];
+  // wsie przy bazie i nad jeziorem: przy ciasnocie wygrywają z sąsiadami (audyt 8.12: „Soszyca” przegrywała ze „Strugą”, wieś Jasień znikała)
+  const PIERWSZE = ["Jasień", "Soszyca", "Łupawsko"];
   const WIES_W = ["any", ["in", ["get", "name"], GMINY], [">=", ["coalesce", ["get", "population_rank"], 0], 5]];   // siedziby gmin i duże wsie
   const kropka = (ikona, promien) => ({ "icon-image": ikona, "icon-allow-overlap": false, "text-variable-anchor": ["left", "right", "top", "bottom", "top-left", "bottom-left"], "text-radial-offset": promien, "text-justify": "auto" });
   n("wsie", "places", ["all", kind("locality"), det("village"), ["!", WIES_W]],
-    Object.assign({ "text-field": ["get", "name"], "text-font": ["Lora Medium"], "text-size": ["interpolate", ["linear"], ["zoom"], 10, 12.5, 13, 14.5], "text-max-width": 7, "text-padding": 5 }, kropka("kropka-wies", .45)),
+    Object.assign({ "text-field": ["get", "name"], "text-font": ["Lora Medium"], "text-size": ["interpolate", ["linear"], ["zoom"], 10, 12.5, 13, 14.5], "text-max-width": 7, "text-padding": 5, "symbol-sort-key": ["case", ["in", ["get", "name"], ["literal", PIERWSZE]], 0, 1] }, kropka("kropka-wies", .45)),
     halo(K.napis, K.obw), { minzoom: 10 });
   // nazwy rzek z nakładki stoją NAD zwykłymi wsiami w kolejności układania: wsie leżą nad rzekami i inaczej zawsze by wygrywały (sprawdzone: przy 11–13 nie zostawał żaden podpis rzeki)
   n("rzeki_nazwy_dod", null, ["all", ["==", ["get", "t"], "rzeka_n"], ["any", ["==", ["get", "r"], 1], ["all", ["<=", ["get", "r"], 3], [">=", ["zoom"], 10]], ["all", ["==", ["get", "r"], 4], [">=", ["zoom"], 11]], [">=", ["zoom"], 12]]],
