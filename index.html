@@ -23,12 +23,12 @@
 <link rel="preload" as="image" type="image/avif" href="foto/jezioro-jasien.avif" media="(min-width:701px)" fetchpriority="high">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.png?v=20261208k" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20261208k" sizes="any">
+<link rel="icon" href="favicon.png?v=20261208l" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20261208l" sizes="any">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristDestination","name":"Łupawsko i Jezioro Jasień","description":"Wieś nad Jeziorem Jasień w Parku Krajobrazowym Dolina Słupi, gmina Czarna Dąbrówka, powiat bytowski.","geo":{"@type":"GeoCoordinates","latitude":54.27538,"longitude":17.5884},"containedInPlace":{"@type":"AdministrativeArea","name":"Kaszuby, województwo pomorskie"},"publisher":{"@type":"Organization","name":"ekajaki.pl","url":"https://ekajaki.pl","telephone":"+48510808333"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20261208k">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261208l">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -157,7 +157,7 @@ header.top p{display:none;margin:0;font:600 .62rem/1.2 var(--sans);letter-spacin
 .tiles .tile:first-child b{font-size:1.5rem}
 .tiles .tile:first-child>span:not(.ico):not(.tph){display:block;font-size:.86rem;color:rgba(255,255,255,.92)}
 .tile[data-go="jedzenie"] .ico{color:var(--kr)} .tile[data-go="rozrywka"] .ico{color:var(--kg)}
-.tile[data-go="imprezy"] .ico{color:#a8282f} .tile[data-go="sklepy"] .ico{color:var(--kb)} .tile[data-go="deszcz"] .ico{color:var(--k2)}
+.tile[data-go="imprezy"] .ico{color:#a8282f} .tile[data-go="sklepy"] .ico{color:var(--kb)} .tile[data-go="deszcz"] .ico{color:var(--k2)} .tile[data-go="morze"] .ico{color:#1f6fa3}
 .tile.sos{background:linear-gradient(150deg,#c42733,#8e1520);justify-content:space-between}
 .tile.sos::before{background:url(rozeta.svg) right -26px top -26px/110px no-repeat;opacity:.22}
 .tile.sos .num{font:700 2.6rem/1 var(--serif);color:#fff}
@@ -539,6 +539,7 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   </div>
   <div class="haft st" aria-hidden="true"></div>
   <div id="search-res" hidden aria-live="polite"></div>
+  <div class="card stay" id="stay" style="margin-top:14px"></div>
   <div class="card" id="offl" hidden></div>
 
   <span class="kick" data-d="kick2" id="mapa-okolicy">Jezioro Jasień · Łupawa · Bytów</span>
@@ -554,6 +555,7 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
     <button class="tile" data-go="imprezy"><span class="ico"><i data-ic="events"></i></span><b data-i18n="t4.b">Imprezy</b><span data-i18n="t4.s">Festyny, dni miast, koncerty</span></button>
     <button class="tile" data-go="sklepy"><span class="ico"><i data-ic="shops"></i></span><b data-i18n="t5.b">Sklepy i paliwo</b><span data-i18n="t5.s">Najbliższe zakupy i stacje</span></button>
     <button class="tile" data-go="deszcz"><span class="ico"><i data-ic="rain"></i></span><b data-i18n="t6.b">Gdy pada</b><span data-i18n="t6.s">Plan B pod dachem</span></button>
+    <button class="tile" data-go="morze"><span class="ico"><i data-ic="sail"></i></span><b data-i18n="t8.b">Nad morze</b><span data-i18n="t8.s">Ustka, Łeba, Rowy · ok. 70–80 km</span></button>
     <a class="tile sos" href="tel:112"><span class="num">112</span><b data-i18n="t7.b">Numer alarmowy</b><span data-i18n="t7.s">Nad wodą: 601 100 100</span></a>
   </div>
 
@@ -578,7 +580,8 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   <p data-i18n="st.pll" class="lead">Gotowe plany, które łączą miejsca z przewodnika.</p>
   <div id="plans" class="rail"></div>
 
-  <div class="card stay" id="stay" style="margin-top:18px"></div>
+
+  <div class="card bike" id="bike" style="margin-top:18px"></div>
 
   <div class="card sos">
     <h3 data-i18n="sos.h">W razie wypadku</h3>
@@ -666,6 +669,16 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
 </section>
 
 <!-- ===================== DESZCZ ===================== -->
+<section class="view" id="v-morze">
+  <div class="vhead" data-ph="morze"><h2 data-i18n="se.h">Nad morze</h2></div>
+  <div class="haft" aria-hidden="true"></div>
+  <p data-i18n="se.l" class="lead">Bałtyk jest ok. 70–80 km od Łupawska: do Łeby i Ustki jedziesz autem ok. 1 h 20 min, do Rowów ok. 1 h 35 min. Na taki wyjazd zarezerwuj cały dzień.</p>
+  <div id="sea-dirs"></div>
+  <h2 class="sh" id="sea-plans-h">Pomysły na dzień nad morzem</h2>
+  <div id="sea-plans" class="rail"></div>
+  <div id="sea-list"></div>
+</section>
+
 <section class="view" id="v-deszcz">
   <div class="vhead" data-ph="deszcz"><h2 data-i18n="ra.h">Gdy pada deszcz</h2></div>
   <div class="haft" aria-hidden="true"></div>
@@ -776,6 +789,7 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   <a href="#imprezy" data-go="imprezy"><i data-ic="events"></i><span data-i18n="nav.imprezy">Imprezy</span></a>
   <a href="#sklepy" data-go="sklepy"><i data-ic="shops"></i><span data-i18n="more.sklepy">Sklepy i paliwo</span></a>
   <a href="#deszcz" data-go="deszcz"><i data-ic="rain"></i><span data-i18n="more.deszcz">Gdy pada</span></a>
+  <a href="#morze" data-go="morze"><i data-ic="sail"></i><span data-i18n="more.morze">Nad morze</span></a>
   <a href="#info" data-go="info"><i data-ic="info"></i><span data-i18n="more.info">Informacje praktyczne</span></a>
 </div>
 
@@ -786,18 +800,18 @@ var q=null;function h(e){var a=e.target.closest&&e.target.closest("[data-go]");i
 document.addEventListener("click",h,true);
 window.__gotowe=function(){document.removeEventListener("click",h,true);var g=document.getElementById("gsearch");
 if(g&&g.value)g.dispatchEvent(new Event("input",{bubbles:true}));if(q){q.classList.remove("czeka");q.click();q=null;}};})();</script>
-<script src="config.js?v=20261208k"></script>
-<script src="dane.js?v=20261208k"></script>
-<script src="icons.js?v=20261208k"></script>
-<script src="foto/foto.js?v=20261208k" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20261208k"></script>
-<script>window.PRZ_V="20261208k";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261208k"><\/script>');</script>
-<script src="szukaj-dane.js?v=20261208k"></script>
-<script src="drogi.js?v=20261208k" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20261208k"></script>
+<script src="config.js?v=20261208l"></script>
+<script src="dane.js?v=20261208l"></script>
+<script src="icons.js?v=20261208l"></script>
+<script src="foto/foto.js?v=20261208l" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20261208l"></script>
+<script>window.PRZ_V="20261208l";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261208l"><\/script>');</script>
+<script src="szukaj-dane.js?v=20261208l"></script>
+<script src="drogi.js?v=20261208l" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20261208l"></script>
 <script>window.__gotowe&&window.__gotowe();
 /* biblioteka map dopiero po treści – nie zabiera łącza danym i aplikacji */
-(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20261208k";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
+(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20261208l";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){
@@ -832,10 +846,11 @@ K=Object.assign({},K);var FF=window.FOTO||{};if(FF["Jezioro Jasień"])K.start=FF
 if(FF["Szlak kajakowy Łupawy"])K.rozrywka=FF["Szlak kajakowy Łupawy"];
 if(FF["Sobótka w Jasieniu"])K.imprezy=FF["Sobótka w Jasieniu"];
 if(FF["Gotycka Wieża św. Katarzyny"])K.sklepy=FF["Gotycka Wieża św. Katarzyny"];
+if(FF["Łeba – plaże A, B i C"])K.morze=FF["Łeba – plaże A, B i C"];
 document.querySelectorAll(".tiles .tile[data-go]").forEach(function(t){var s=document.createElement("span");s.className="tph";s.setAttribute("aria-hidden","true");t.insertBefore(s,t.firstChild);photo(t,t.dataset.go);});
 document.querySelectorAll("[data-ph]").forEach(function(el){photo(el,el.dataset.ph);});
 /* odznaka z piktogramem działu w banerze */
-var BADGE={atrakcje:"sights",rozrywka:"fun",jedzenie:"food",imprezy:"events",sklepy:"shops",deszcz:"rain",info:"info"};
+var BADGE={atrakcje:"sights",rozrywka:"fun",jedzenie:"food",imprezy:"events",sklepy:"shops",deszcz:"rain",morze:"sail",info:"info"};
 document.querySelectorAll(".vhead h2").forEach(function(h){var k=h.parentNode.dataset.ph;var s=document.createElement("span");s.className="badge";s.setAttribute("aria-hidden","true");s.innerHTML=window.ic(BADGE[k]);h.parentNode.insertBefore(s,h);
   h.parentNode.classList.add("wb");});
 
@@ -880,12 +895,12 @@ function enrich(c){
   c.insertBefore(d,c.firstChild);c.classList.add("has-ill");
 }
 var PLL={"Rano: mała pętla ście":[["Rano","Szlak pięciu jezior","s-hike"],["Obiad","Ryba w „Rybakówce”","s-food"],["Po południu","Kościół z 1699 r.","s-church"]],
- "Spływ Łupawą odcinkie":[["Rano","Spływ Obrowo–Kozin","s-kayak"],["Kozin","Ruiny mostów i dwór","s-castle"],["Dla ambitnych","Wrak kutra na Jasieniu","sail"]],
+ "Spływ „Łagodna Łupa":[["Rano","Spływ Łupawsko–Kozin","s-kayak"],["Kozin","Ruiny mostów i dwór","s-castle"],["Dla ambitnych","Wrak kutra na Jasieniu","sail"]],
  "10:00 zamek krzyżacki":[["10:00","Zamek i muzeum","s-castle"],["Potem","Wieża św. Katarzyny","s-church"],["Po obiedzie","Drezyna rowerowa","bike"]],
  "Mikorowo: 500-letni d":[["Mikorowo","Dąb „Wojsław”","s-tree"],["Łupawa","Kamienne kręgi","s-stone"],["Karwno","Karwieńskie Uroczyska","s-hike"]],
  "10:00 zamek w Bytowie":[["10:00","Zamek w Bytowie","s-castle"],["Obiad","Pierogi u Alutki","s-food"],["Po południu","Basen „Nimfa”","s-swim"]],
  "Rano Muzeum Szkoły Po":[["Rano","Muzeum w Płotowie","s-museum"],["Potem","Wieża św. Katarzyny","s-church"],["Na koniec","Kawiarnia Pauza","s-cafe"]]};
-var PLX={en:{"Morning: the short loop": [["Morning", "Five Lakes Trail", "s-hike"], ["Lunch", "Fish at “Rybakówka”", "s-food"], ["Afternoon", "Church from 1699", "s-church"]], "Kayak the Łupawa": [["Morning", "Kayak Obrowo–Kozin", "s-kayak"], ["Kozin", "Bridge ruins & manor", "s-castle"], ["For the ambitious", "Fishing-boat wreck", "sail"]], "10:00 Teutonic": [["10:00", "Castle & museum", "s-castle"], ["Then", "St Catherine’s Tower", "s-church"], ["After lunch", "Rail bike ride", "bike"]], "Mikorowo: the 500": [["Mikorowo", "Oak “Wojsław”", "s-tree"], ["Łupawa", "Stone circles", "s-stone"], ["Karwno", "Karwieńskie Uroczyska", "s-hike"]], "10:00 Bytów castle": [["10:00", "Bytów castle", "s-castle"], ["Lunch", "Pierogi at Alutka’s", "s-food"], ["Afternoon", "“Nimfa” pool", "s-swim"]], "Morning: the Polish School": [["Morning", "School museum, Płotowo", "s-museum"], ["Then", "St Catherine’s Tower", "s-church"], ["Finally", "Kawiarnia Pauza", "s-cafe"]]},de:{"Vormittags: die kleine": [["Vormittags", "Fünf-Seen-Weg", "s-hike"], ["Mittag", "Fisch in der „Rybakówka“", "s-food"], ["Nachmittags", "Kirche von 1699", "s-church"]], "Kajaktour auf der Łupawa": [["Vormittags", "Kajak Obrowo–Kozin", "s-kayak"], ["Kozin", "Brückenruinen & Gutshaus", "s-castle"], ["Für Ehrgeizige", "Wrack eines Fischkutters", "sail"]], "10:00 Burg des Deutschen": [["10:00", "Burg und Museum", "s-castle"], ["Danach", "Katharinenturm", "s-church"], ["Nach dem Essen", "Fahrraddraisine", "bike"]], "Mikorowo: die 500": [["Mikorowo", "Eiche „Wojsław“", "s-tree"], ["Łupawa", "Steinkreise", "s-stone"], ["Karwno", "Karwieńskie Uroczyska", "s-hike"]], "10:00 Burg in Bytów": [["10:00", "Burg in Bytów", "s-castle"], ["Mittag", "Piroggen bei Alutka", "s-food"], ["Nachmittags", "Schwimmbad „Nimfa“", "s-swim"]], "Vormittags das Museum": [["Vormittags", "Schulmuseum Płotowo", "s-museum"], ["Danach", "Katharinenturm", "s-church"], ["Zum Schluss", "Café Pauza", "s-cafe"]]}};
+var PLX={en:{"Morning: the short loop": [["Morning", "Five Lakes Trail", "s-hike"], ["Lunch", "Fish at “Rybakówka”", "s-food"], ["Afternoon", "Church from 1699", "s-church"]], "The “Gentle Łupawa”": [["Morning", "Kayak Łupawsko–Kozin", "s-kayak"], ["Kozin", "Bridge ruins & manor", "s-castle"], ["For the ambitious", "Fishing-boat wreck", "sail"]], "10:00 Teutonic": [["10:00", "Castle & museum", "s-castle"], ["Then", "St Catherine’s Tower", "s-church"], ["After lunch", "Rail bike ride", "bike"]], "Mikorowo: the 500": [["Mikorowo", "Oak “Wojsław”", "s-tree"], ["Łupawa", "Stone circles", "s-stone"], ["Karwno", "Karwieńskie Uroczyska", "s-hike"]], "10:00 Bytów castle": [["10:00", "Bytów castle", "s-castle"], ["Lunch", "Pierogi at Alutka’s", "s-food"], ["Afternoon", "“Nimfa” pool", "s-swim"]], "Morning: the Polish School": [["Morning", "School museum, Płotowo", "s-museum"], ["Then", "St Catherine’s Tower", "s-church"], ["Finally", "Kawiarnia Pauza", "s-cafe"]]},de:{"Vormittags: die kleine": [["Vormittags", "Fünf-Seen-Weg", "s-hike"], ["Mittag", "Fisch in der „Rybakówka“", "s-food"], ["Nachmittags", "Kirche von 1699", "s-church"]], "Kanutour „Sanfte Łup": [["Vormittags", "Kajak Łupawsko–Kozin", "s-kayak"], ["Kozin", "Brückenruinen & Gutshaus", "s-castle"], ["Für Ehrgeizige", "Wrack eines Fischkutters", "sail"]], "10:00 Burg des Deutschen": [["10:00", "Burg und Museum", "s-castle"], ["Danach", "Katharinenturm", "s-church"], ["Nach dem Essen", "Fahrraddraisine", "bike"]], "Mikorowo: die 500": [["Mikorowo", "Eiche „Wojsław“", "s-tree"], ["Łupawa", "Steinkreise", "s-stone"], ["Karwno", "Karwieńskie Uroczyska", "s-hike"]], "10:00 Burg in Bytów": [["10:00", "Burg in Bytów", "s-castle"], ["Mittag", "Piroggen bei Alutka", "s-food"], ["Nachmittags", "Schwimmbad „Nimfa“", "s-swim"]], "Vormittags das Museum": [["Vormittags", "Schulmuseum Płotowo", "s-museum"], ["Danach", "Katharinenturm", "s-church"], ["Zum Schluss", "Café Pauza", "s-cafe"]]}};
 function pick(D,t){if(!D)return null;for(var k in D)if(t.indexOf(k)===0)return D[k];return null;}
 var KW=[[/zam(ek|ku)|castle|schloss|burg/i,"s-castle"],[/muze|museum/i,"s-museum"],[/kości|cerkiew|church|kirche/i,"s-church"],[/kajak|spływ|kayak|paddel/i,"s-kayak"],
  [/kaw|coffee|kaffee|café|cafe/i,"s-cafe"],[/basen|kąpiel|pool|swim|schwimm|bad\b|baden/i,"s-swim"],[/obiad|ryb|pierog|lunch|fish|fisch|mittag|restaur|essen|dinner/i,"s-food"],

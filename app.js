@@ -136,6 +136,27 @@ function chipRow(el,items,cur,attr){el.innerHTML=items.map(function(c){return '<
 
 /* „Gdy pada”: lista deszczowa + kryte obiekty z Rozrywki (tag deszcz), bez powtórzeń */
 function rainAll(){var seen={};RAIN.forEach(function(o){seen[o.n]=1});return RAIN.concat(FUN.filter(function(o){return (o.c||[]).indexOf("deszcz")>=0&&!seen[o.n]}));}
+/* „Nad morze” (R-470, M29): trzy kierunki z czasem jazdy i parkingiem, dwa plany dnia, miejsca z tematu „morze” w wyszukiwarce */
+var SEA_T={pl:{dir:"Trzy kierunki",park:"Parking",car:"autem",plans:"Pomysły na dzień nad morzem",pl:"Miejsca",h:" h",m:" min"},
+ en:{dir:"Three directions",park:"Parking",car:"by car",plans:"Day plans by the sea",pl:"Places",h:" h",m:" min"},
+ de:{dir:"Drei Richtungen",park:"Parken",car:"mit dem Auto",plans:"Tagespläne am Meer",pl:"Orte",h:" Std.",m:" Min."}};
+function seaMin(m){var L=SEA_T[LANG]||SEA_T.pl;m=Math.round(m/5)*5;var h=Math.floor(m/60),r=m%60;return T("ok")+(h?h+L.h+(r?" "+r+L.m:""):r+L.m);}
+function seaPlaces(){var W=window.MORZE||[],tg=(window.SZ&&SZ.tagi)||{},seen={},out={};W.forEach(function(w){out[w.k]=[]});
+  ATTR.concat(FUN,RAIN,FOOD).forEach(function(o){var n=o._orig||o.n;if(seen[n]||!o.ll||(tg[n]||[]).indexOf("morze")<0)return;seen[n]=1;
+    var best=null,bd=1e9;W.forEach(function(w){var dy=o.ll[0]-w.c[0],dx=(o.ll[1]-w.c[1])*0.58,d=dx*dx+dy*dy;if(d<bd){bd=d;best=w.k;}});
+    if(best)out[best].push(o);});return out;}
+function renderSea(){var box=$("sea-dirs");if(!box)return;var W=window.MORZE||[],L=SEA_T[LANG]||SEA_T.pl,P=seaPlaces(),all=ATTR.concat(FUN,RAIN,FOOD);
+  box.innerHTML='<h2 class="sh">'+esc(L.dir)+'</h2>'+W.map(function(w){var t=w[LANG]||w.pl,ref=null;all.forEach(function(o){if((o._orig||o.n)===w.ref)ref=o;});
+    var k=ref&&roadKm(ref),m=ref&&roadMin(ref),n=(P[w.k]||[]).length;
+    return '<div class="card sea open" id="sea-'+w.k+'"><h3>'+ic('sail')+' '+esc(t.n)+'</h3>'+(k?'<p class="meta">'+ic('car')+' '+T("ok")+Math.round(k)+' km · '+seaMin(m||0)+' '+esc(L.car)+'</p>':'')+
+      '<p>'+esc(t.o)+'</p><p class="small"><b>'+esc(L.park)+':</b> '+esc(t.park)+'</p>'+
+      (n?'<p><a class="all" href="#morze" data-seajump="'+w.k+'">'+esc(L.pl)+' ('+n+') →</a></p>':'')+'</div>';}).join("");
+  $("sea-plans-h").textContent=L.plans;
+  $("sea-plans").innerHTML=(window.SEAPLANS||[]).map(function(p){return planCard(p)}).join("");
+  $("sea-list").innerHTML=W.map(function(w){var t=w[LANG]||w.pl,a=sortByDist(P[w.k]||[]);if(!a.length)return "";
+    return '<h2 class="sh" id="sea-l-'+w.k+'">'+esc(t.n)+'</h2>'+a.map(function(o){return card(o,{sec:"morze"})}).join("");}).join("");
+}
+document.addEventListener("click",function(e){var a=e.target.closest("[data-seajump]");if(!a)return;e.preventDefault();var h=$("sea-l-"+a.dataset.seajump);if(h)h.scrollIntoView({block:"start"});});
 /* ---------- Sekcje ---------- */
 function renderStatic(){
   $("plans").innerHTML=PLANS.map(function(p){return planCard(p)}).join("");
@@ -143,7 +164,7 @@ function renderStatic(){
   $("it-list").innerHTML=sortByDist(IT).map(function(o){return card(o,{noKm:false,sec:"start"})}).join("");
   $("sleep-list").innerHTML=sortByDist(SLEEP).map(function(o){return card(o,{sec:"info"})}).join("");
   $("rain-list").innerHTML=(function(a){return a.filter(function(o){return o.pin}).concat(a.filter(function(o){return !o.pin}))})(sortByDist(rainAll())).map(function(o){return card(o,{sec:"deszcz"})}).join("");
-  renderEvents(); renderShops(); renderFun(); renderAttr(); renderFood(); renderFavs(); renderStay(); renderBike(); szIdx=null; renderIdeas(); renderSearch(); mapAria();
+  renderEvents(); renderShops(); renderFun(); renderAttr(); renderFood(); renderFavs(); renderStay(); renderBike(); renderSea(); szIdx=null; renderIdeas(); renderSearch(); mapAria();
 }
 /* Atrakcje */
 var cat="all", query="";
@@ -940,9 +961,9 @@ function loadDb(){
 }
 
 /* ---------- Nawigacja zakładek, deep linki, dostępność ---------- */
-var VIEWS=["start","atrakcje","rozrywka","jedzenie","imprezy","sklepy","deszcz","info"];
+var VIEWS=["start","atrakcje","rozrywka","jedzenie","imprezy","sklepy","deszcz","morze","info"];
 /* Menu 5 pozycji (R-470): „Więcej” otwiera arkusz z działami, których nie ma w menu */
-var MORE5=["rozrywka","imprezy","sklepy","deszcz","info"];
+var MORE5=["rozrywka","imprezy","sklepy","deszcz","morze","info"];
 function moreSheet(on){var sh=$("more-sheet"),b=document.querySelector("nav.tabs [data-more]");if(!sh||!b)return;sh.hidden=!on;b.setAttribute("aria-expanded",on?"true":"false");}
 document.addEventListener("click",function(e){var sh=$("more-sheet");if(!sh)return;
   if(e.target.closest("[data-more]")){e.preventDefault();moreSheet(sh.hidden);return;}
