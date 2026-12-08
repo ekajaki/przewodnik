@@ -3,8 +3,8 @@
    - zdjęcia i kafle mapy: osobna, trwała pamięć – NIE kasuje się przy aktualizacji przewodnika,
    - kafle mapy 9–11 (cały region) zapisują się po załadowaniu strony, gdy zasięg jest dobry (strona wysyła „kafle-start”); „Zapisz na offline” dociąga resztę (offline-lista.json),
    - pogoda, IMGW i baza wpisów: sieć z limitem czasu, a bez zasięgu ostatnia kopia. */
-var V="przewodnik-20261208o", MEDIA="przewodnik-media",
-CORE=["./","index.html","app.js","dane.js","i18n.js","i18n-dane.js","szukaj-dane.js","foto/foto.js","ukryte.json","drogi.js","mapa/mapa-region-800.webp","icons.js","config.js","manifest.webmanifest","vendor/leaflet.js","rozeta.svg","logo-lupawsko.png","favicon.png","favicon.ico","haft.svg","ornament.svg","wzor.svg","rozeta-linia.svg","vendor/leaflet.css","vendor/images/layers.png","vendor/images/layers-2x.png","zrodla-mapy.html"];
+var V="przewodnik-20261208p", MEDIA="przewodnik-media",
+CORE=["./","index.html","app.js","dane.js","i18n.js","i18n-dane.js","szukaj-dane.js","foto/foto.js","ukryte.json","drogi.js","mapa/mapa-region-800.webp","icons.js","config.js","manifest.webmanifest","vendor/leaflet.js","rozeta.svg","logo-lupawsko.png","favicon.png","favicon.ico","haft.svg","ornament.svg","wzor.svg","rozeta-linia.svg","vendor/leaflet.css","vendor/images/layers.png","vendor/images/layers-2x.png","zrodla-mapy.html","fonty/fonty.css","fonty/jakarta-latin.woff2","fonty/jakarta-latin-ext.woff2","fonty/fraunces-latin.woff2","fonty/fraunces-latin-ext.woff2","fonty/fraunces-italic-latin.woff2","fonty/fraunces-italic-latin-ext.woff2"];
 var MAPA="przewodnik-mapa";
 var KEEP={"przewodnik-tiles-2":1,"przewodnik-ext":1,"przewodnik-mapa":1};KEEP[MEDIA]=1;
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(CORE.map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){})}))}).then(function(){return self.skipWaiting()}));});
@@ -93,10 +93,6 @@ self.addEventListener("fetch",function(e){
        do limitu pamięci po ok. 7 MB za sztukę, dlatego stara pamięć „przewodnik-tiles” jest kasowana przy aktualizacji. */
     e.respondWith(caches.open("przewodnik-tiles-2").then(function(c){return c.match(r).then(function(hit){
       return hit||fetch(r).then(function(res){if(res.status===200&&res.type!=="opaque"){c.put(r,res.clone());trim("przewodnik-tiles-2",1500);}return res;});});}));
-    return;
-  }
-  if(u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com"){
-    e.respondWith(caches.open("przewodnik-ext").then(function(c){return c.match(r).then(function(hit){return hit||fetch(r).then(function(res){c.put(r,res.clone());return res;});});}));
     return;
   }
   /* zdjęcia i kafle własnej mapy: najpierw pamięć (trwała), potem sieć */
