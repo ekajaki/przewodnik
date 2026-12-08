@@ -23,12 +23,12 @@
 <link rel="preload" as="image" type="image/avif" href="foto/jezioro-jasien.avif" media="(min-width:701px)" fetchpriority="high">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.png?v=20261208n" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20261208n" sizes="any">
+<link rel="icon" href="favicon.png?v=20261208o" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20261208o" sizes="any">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristDestination","name":"Łupawsko i Jezioro Jasień","description":"Wieś nad Jeziorem Jasień w Parku Krajobrazowym Dolina Słupi, gmina Czarna Dąbrówka, powiat bytowski.","geo":{"@type":"GeoCoordinates","latitude":54.27538,"longitude":17.5884},"containedInPlace":{"@type":"AdministrativeArea","name":"Kaszuby, województwo pomorskie"},"publisher":{"@type":"Organization","name":"ekajaki.pl","url":"https://ekajaki.pl","telephone":"+48510808333"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20261208n">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261208o">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -693,6 +693,8 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   <div class="haft" aria-hidden="true"></div>
   <p data-i18n="ra.l" class="lead">Bytów jest tylko ok. 20 minut autem, a tam są muzea, basen i kawiarnie. Poniżej gotowe plany i lista miejsc pod dachem.</p>
   <p class="wxnow" id="rain-now" hidden></p>
+  <h2 class="sh" data-i18n="ra.p5">5 pewniaków na deszcz</h2>
+  <ol class="top10" id="rain5"></ol>
   <div id="rain-plans" class="rail"></div>
   <h2 data-i18n="ra.in" class="sh">Pod dachem w okolicy</h2>
   <div class="origin-slot"></div>
@@ -771,6 +773,18 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
     </ul>
   </div>
 
+  <div class="card open" id="las">
+    <h3 data-i18n="in.las">W lesie i na szlaku</h3>
+    <ul data-i18n="in.lasl" class="info">
+      <li><i data-ic="warn"></i> <b>Kleszcze:</b> po spacerze obejrzyj całe ciało, także u dzieci. Kleszcza usuń od razu pęsetą, chwytając tuż przy skórze, i zdezynfekuj miejsce. Jeśli w ciągu kilku tygodni pojawi się powiększający się rumień albo gorączka, idź do lekarza.</li>
+      <li><i data-ic="warn"></i> <b>Żmija zygzakowata</b> żyje w lasach i na torfowiskach; jest pod ochroną. Po ukąszeniu: nie nacinaj i nie wysysaj rany, nie zakładaj opaski uciskowej, unieruchom kończynę i dzwoń na <a href="tel:112">112</a>.</li>
+      <li><i data-ic="eagle"></i> <b>Rezerwaty „Gniazda orła bielika” i „Skotawskie Łąki”</b> obok pola nie są udostępnione dla turystów (wykaz RDOŚ w Gdańsku, sierpień 2026). Nie wchodź do nich – oglądaj z dróg poza ich granicami.</li>
+      <li><i data-ic="leaf"></i> <b>Ognisko</b> tylko w miejscu wyznaczonym przez leśników albo właściciela terenu – w lesie i do 100 m od lasu rozpalanie ognia gdzie indziej jest zabronione. Samochodem po lesie można jechać tylko drogami publicznymi.</li>
+      <li><i data-ic="route"></i> <b>Szosą bez chodnika</b> idź lewą stroną, naprzeciw jadących aut. Po zmroku poza miastem pieszy musi mieć element odblaskowy.</li>
+      <li><i data-ic="sos"></i> <b>W lesie i nad wodą zasięg bywa słaby.</b> Przed wyjściem zapisz przewodnik na offline. W razie wypadku dzwoń na 112, a swoją pozycję odczytasz przyciskiem „Pokaż moją pozycję” na górze tej strony.</li>
+    </ul>
+  </div>
+
   <footer data-i18n="in.foot">
     <p><b>Stan danych: listopad 2026.</b> Informacje zebrano z oficjalnych stron gmin, powiatu bytowskiego, Muzeum Zachodniokaszubskiego, pomorskie.travel, kajaki.pomorskie.eu, RDOŚ Gdańsk, Wikipedii oraz stron i profili samych lokali. Pozycje z żółtym znaczkiem „sprawdź przed wizytą” potwierdzono tylko w jednym lub starszym źródle. Godziny i ceny mogą się zmienić.</p>
     <p>Przewodnik przygotował <a href="https://ekajaki.pl" target="_blank" rel="noopener">ekajaki.pl</a>, Łupawsko 12A. Znalazłeś błąd? Zadzwoń: <a href="tel:+48510808333">510 808 333</a>.</p>
@@ -811,18 +825,18 @@ var q=null;function h(e){var a=e.target.closest&&e.target.closest("[data-go]");i
 document.addEventListener("click",h,true);
 window.__gotowe=function(){document.removeEventListener("click",h,true);var g=document.getElementById("gsearch");
 if(g&&g.value)g.dispatchEvent(new Event("input",{bubbles:true}));if(q){q.classList.remove("czeka");q.click();q=null;}};})();</script>
-<script src="config.js?v=20261208n"></script>
-<script src="dane.js?v=20261208n"></script>
-<script src="icons.js?v=20261208n"></script>
-<script src="foto/foto.js?v=20261208n" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20261208n"></script>
-<script>window.PRZ_V="20261208n";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261208n"><\/script>');</script>
-<script src="szukaj-dane.js?v=20261208n"></script>
-<script src="drogi.js?v=20261208n" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20261208n"></script>
+<script src="config.js?v=20261208o"></script>
+<script src="dane.js?v=20261208o"></script>
+<script src="icons.js?v=20261208o"></script>
+<script src="foto/foto.js?v=20261208o" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20261208o"></script>
+<script>window.PRZ_V="20261208o";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261208o"><\/script>');</script>
+<script src="szukaj-dane.js?v=20261208o"></script>
+<script src="drogi.js?v=20261208o" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20261208o"></script>
 <script>window.__gotowe&&window.__gotowe();
 /* biblioteka map dopiero po treści – nie zabiera łącza danym i aplikacji */
-(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20261208n";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
+(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20261208o";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){

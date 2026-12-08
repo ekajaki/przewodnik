@@ -158,8 +158,10 @@ function renderSea(){var box=$("sea-dirs");if(!box)return;var W=window.MORZE||[]
 }
 document.addEventListener("click",function(e){var a=e.target.closest("[data-seajump]");if(!a)return;e.preventDefault();var h=$("sea-l-"+a.dataset.seajump);if(h)h.scrollIntoView({block:"start"});});
 /* „10 miejsc, których nie można pominąć” (R-470, M38) */
-function renderTop10(){var el=$("top10");if(!el)return;var T10=window.TOP10||[],all={atrakcje:ATTR,rozrywka:FUN,deszcz:RAIN};
-  el.innerHTML=T10.map(function(t,i){var o=null;(all[t.s]||[]).forEach(function(x){if((x._orig||x.n)===t.n)o=x;});if(!o)return "";
+function renderTop10(){numList("top10",window.TOP10);numList("rain5",window.RAIN5);}
+/* Numerowana lista wybranych miejsc (R-470: „10 miejsc” M38, „5 pewniaków na deszcz” M31); szuka w trzech tablicach, link do karty w dziale t.s */
+function numList(elId,T10){var el=$(elId);if(!el)return;T10=T10||[];var all=[].concat(ATTR,FUN,RAIN);
+  el.innerHTML=T10.map(function(t,i){var o=null;all.forEach(function(x){if(!o&&(x._orig||x.n)===t.n)o=x;});if(!o)return "";
     var L=loc(o),k=km(o),id=t.s+"/"+oid(o);
     return '<li><a href="#'+id+'" data-go="'+id+'"><span class="tnum">'+(i+1)+'</span><span class="ttx"><b>'+esc(L.n)+'</b><span>'+esc(t[LANG]||t.pl)+'</span>'+(k?'<small>'+ic('pin')+' '+k+'</small>':'')+'</span></a></li>';}).join("");}
 /* „Gdy pada”: filtry (R-470, M3) – muzea i zamki · woda i sauna · ruch i zabawa · nad morzem */
