@@ -3,10 +3,10 @@
    - zdjęcia i kafle mapy: osobna, trwała pamięć – NIE kasuje się przy aktualizacji przewodnika,
    - kafle mapy 9–11 (cały region) zapisują się po załadowaniu strony, gdy zasięg jest dobry (strona wysyła „kafle-start”); „Zapisz na offline” dociąga resztę (offline-lista.json),
    - pogoda, IMGW i baza wpisów: sieć z limitem czasu, a bez zasięgu ostatnia kopia. */
-var V="przewodnik-20261208a", MEDIA="przewodnik-media",
-CORE=["./","index.html","app.js","dane.js","i18n.js","i18n-dane.js","szukaj-dane.js","foto/foto.js","ukryte.json","drogi.js","mapa/mapa-region-800.webp","icons.js","config.js","manifest.webmanifest","vendor/leaflet.js","rozeta.svg","haft.svg","ornament.svg","wzor.svg","rozeta-linia.svg","vendor/leaflet.css","vendor/images/layers.png","vendor/images/layers-2x.png"];
+var V="przewodnik-20261208b", MEDIA="przewodnik-media",
+CORE=["./","index.html","app.js","dane.js","i18n.js","i18n-dane.js","szukaj-dane.js","foto/foto.js","ukryte.json","drogi.js","mapa/mapa-region-800.webp","icons.js","config.js","manifest.webmanifest","vendor/leaflet.js","rozeta.svg","haft.svg","ornament.svg","wzor.svg","rozeta-linia.svg","vendor/leaflet.css","vendor/images/layers.png","vendor/images/layers-2x.png","zrodla-mapy.html"];
 var MAPA="przewodnik-mapa";
-var KEEP={"przewodnik-tiles":1,"przewodnik-ext":1,"przewodnik-mapa":1};KEEP[MEDIA]=1;
+var KEEP={"przewodnik-tiles-2":1,"przewodnik-ext":1,"przewodnik-mapa":1};KEEP[MEDIA]=1;
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(CORE.map(function(u){return c.add(new Request(u,{cache:"reload"})).catch(function(){})}))}).then(function(){return self.skipWaiting()}));});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("przewodnik-")===0&&k!==V&&!KEEP[k]}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}));});
 
@@ -88,9 +88,11 @@ self.addEventListener("fetch",function(e){
   var u=new URL(r.url);
   /* mapa do chodzenia: zapisana w telefonie → z pamięci (także kawałki pliku danych), niezapisana → zwykła sieć */
   if(u.origin===self.location.origin&&u.pathname.indexOf("/mapa-proba/")>=0){if(/offline-mapa\.json$/.test(u.pathname))return;mapaFetch(e,r,u);return;}
-  if(u.hostname.endsWith("tile.openstreetmap.org")||u.hostname.endsWith("tile-cyclosm.openstreetmap.fr")||u.hostname==="tile.waymarkedtrails.org"){
-    e.respondWith(caches.open("przewodnik-tiles").then(function(c){return c.match(r).then(function(hit){
-      return hit||fetch(r).then(function(res){if(res.ok||res.type==="opaque"){c.put(r,res.clone());trim("przewodnik-tiles",1500);}return res;});});}));
+  if(u.hostname.endsWith("tile.openstreetmap.org")||u.hostname.endsWith("tile-cyclosm.openstreetmap.fr")){
+    /* cudze kafle: zapis tylko pełnych odpowiedzi z kodem 200 (warstwy mają crossOrigin). Odpowiedź „opaque” przeglądarka liczy
+       do limitu pamięci po ok. 7 MB za sztukę, dlatego stara pamięć „przewodnik-tiles” jest kasowana przy aktualizacji. */
+    e.respondWith(caches.open("przewodnik-tiles-2").then(function(c){return c.match(r).then(function(hit){
+      return hit||fetch(r).then(function(res){if(res.status===200&&res.type!=="opaque"){c.put(r,res.clone());trim("przewodnik-tiles-2",1500);}return res;});});}));
     return;
   }
   if(u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com"){

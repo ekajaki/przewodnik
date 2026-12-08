@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Mapa regionu — wersja próbna</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="wspolne.css">
+</head>
+<body>
+<div id="map"></div>
+<script src="pmtiles.js"></script>
+<script src="basemaps.js"></script>
+<script type="module">
+import { uruchom } from "./wspolne.mjs";
+uruchom({ styl: "cieply", dane: "razem", szczegoly: true, cien: true, maxZoom: 18, tytul: "Mapa regionu · wersja próbna" });
+</script>
+</body>
+</html>

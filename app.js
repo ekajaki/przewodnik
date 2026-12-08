@@ -1,5 +1,8 @@
 /* Przewodnik Łupawsko i okolice — logika strony.
    Dane: dane.js (wbudowane), i18n.js (języki), i18n-dane.js (tłumaczenia opisów), wpisy z panelu (Supabase). */
+/* podpisy źródeł map: odsyłacze zamiast gołego tekstu + strona „Źródła mapy i licencje” */
+var ZR_OSM='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>';
+function ZR_WIECEJ(){var l=window.LANG||"pl";return ' · <a href="zrodla-mapy.html?l='+l+'">'+({pl:"Źródła mapy",en:"Map sources",de:"Kartenquellen"}[l]||"Źródła mapy")+'</a>';}
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
@@ -497,7 +500,7 @@ function renderBike(){
   var init=function(){
     /* podgląd: statyczny, nie przechwytuje przewijania strony; pełna interakcja w dużej mapie */
     bikeMap=L.map(el,{zoomControl:false,dragging:false,touchZoom:false,doubleClickZoom:false,scrollWheelZoom:false,boxZoom:false,keyboard:false,tap:false,attributionControl:true});
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(bikeMap);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,crossOrigin:true,attribution:ZR_OSM}).addTo(bikeMap);
     drawBikeRoute(bikeMap,R,true);
   };
   if("IntersectionObserver" in window){var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();init();}},{rootMargin:"200px"});io.observe(el);}else init();
@@ -527,14 +530,11 @@ function openBikeFS(){
   ov.hidden=false; document.documentElement.classList.add("noscroll");
   if(!bikeFS){
     bikeFS=L.map("bikefs-map",{zoomControl:true,maxZoom:19,tap:true});
-    var osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"});
-    var cyc=L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:19,attribution:"© OpenStreetMap, CyclOSM"});
+    var osm=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,crossOrigin:true,attribution:ZR_OSM+ZR_WIECEJ()});
+    var cyc=L.tileLayer("https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",{subdomains:"abc",maxZoom:19,crossOrigin:true,attribution:ZR_OSM+', <a href="https://www.cyclosm.org/" target="_blank" rel="noopener noreferrer">CyclOSM</a>'+ZR_WIECEJ()});
     osm.addTo(bikeFS);
-    var trails=L.tileLayer("https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png",{maxZoom:18,opacity:.85,attribution:"© waymarkedtrails.org"});
-    trails.addTo(bikeFS);
     var lay={}; lay[T("layMap")]=osm; lay[T("layBike")]=cyc;
-    var ovl={}; ovl[T("layTrails")]=trails;
-    L.control.layers(lay,ovl,{collapsed:false,position:"topright"}).addTo(bikeFS);
+    L.control.layers(lay,null,{collapsed:false,position:"topright"}).addTo(bikeFS);
     L.control.scale({imperial:false}).addTo(bikeFS);
     var Loc=L.Control.extend({options:{position:"topleft"},onAdd:function(){
       var b=L.DomUtil.create("button","leaflet-bar bk-loc");b.type="button";b.title=T("myPos");b.setAttribute("aria-label",T("myPos"));b.innerHTML=ic('pin');
@@ -636,7 +636,7 @@ function openMapFS(){
   if(!mapFS){
     mapFS=L.map("mapfs-map",{minZoom:9,maxZoom:15,zoomSnap:0.25,tap:true,maxBounds:L.latLngBounds(MAP_REG_B).pad(0.04),maxBoundsViscosity:0.9});window.__mfs=mapFS;
     mapFS.attributionControl.setPrefix(false);
-    L.tileLayer("mapa/kafle/{z}/{x}/{y}.webp",{minZoom:9,maxNativeZoom:12,maxZoom:15,bounds:MAP_REG_B,noWrap:true,attribution:"Mapa: eKajaki.pl · © autorzy OpenStreetMap (ODbL), © OpenMapTiles, OpenFreeMap"}).addTo(mapFS);
+    L.tileLayer("mapa/kafle/{z}/{x}/{y}.webp",{minZoom:9,maxNativeZoom:12,maxZoom:15,bounds:MAP_REG_B,noWrap:true,attribution:'Mapa: eKajaki.pl · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© autorzy OpenStreetMap</a> (ODbL), <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>, <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>'+ZR_WIECEJ()}).addTo(mapFS);
     L.tileLayer("mapa/kafle/{z}/{x}/{y}.webp",{minZoom:(window.devicePixelRatio||1)>1.4?11:12.5,minNativeZoom:13,maxNativeZoom:13,maxZoom:15,bounds:MAP_DET_B,noWrap:true}).addTo(mapFS);
     mapFS.on("click",function(e){mfsNear([e.latlng.lat,e.latlng.lng]);$("mfs-hint").hidden=true;});
     L.control.scale({imperial:false}).addTo(mapFS);
@@ -845,7 +845,7 @@ function initMap(){
   if(map)return;
   if(typeof L==="undefined"){$("map").innerHTML='<p class="empty">'+esc(T("mapNet"))+'</p>';return;}
   map=L.map("map").setView(HOME,10);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,crossOrigin:true,attribution:ZR_OSM+ZR_WIECEJ()}).addTo(map);
   L.marker([54.2755,17.58905],{icon:pinIcon("kayak","#c62f3b",true),zIndexOffset:1000,title:"ekajaki.pl"}).bindPopup("<b>ekajaki.pl</b> · Łupawsko 12A<br>"+esc(T("here"))).addTo(map);
   var ov={};
   LAY.forEach(function(l){layers[l[0]]=L.layerGroup();if(l[0]==="atrakcje")layers[l[0]].addTo(map);
