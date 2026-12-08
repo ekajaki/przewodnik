@@ -91,7 +91,7 @@ const TX = {
 document.documentElement.lang = JEZ; document.title = TX.t;
 document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = TX[e.dataset.t]; });
 document.getElementById("b-ja").setAttribute("aria-label", TX.ja); document.getElementById("k-x").setAttribute("aria-label", TX.zamknij);
-const POLE = [17.58905, 54.2755];
+const POLE = [17.5884, 54.27538];
 // Otwarta w aplikacji przewodnika (?w=1): bez własnego paska tytułu, odnośniki wychodzą z ramki.
 const W_APCE = /[?&]w=1/.test(location.search);
 if (W_APCE) { document.getElementById("pasek").style.display = "none"; document.getElementById("info").style.top = "60px"; document.getElementById("k-o").target = "_top"; }

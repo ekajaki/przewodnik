@@ -6,7 +6,7 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(__dirname, "drogi-cache.json");
-const BAZA = [54.2755, 17.58905]; // Łupawsko 12A
+const BAZA = [54.27538, 17.5884]; // Łupawsko 12A
 const key = ll => (+ll[0]).toFixed(5) + "," + (+ll[1]).toFixed(5);
 
 async function table(points) {

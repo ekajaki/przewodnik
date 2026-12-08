@@ -353,6 +353,7 @@ export async function uruchom(cfg) {
   const el = document.getElementById("map");
   document.body.insertAdjacentHTML("beforeend", `
     <div id="et"${Q.get("et") === "0" ? ' style="display:none"' : ""}><b>${cfg.tytul}</b></div>
+    <div id="kat" role="group"></div>
     <div id="info" role="status"></div>
     <div id="dol"><button id="b-leg" class="g">${TX.leg}</button><button id="b-region">${TX.region}</button><button id="b-baza">${cfg.szczegoly ? TX.baza : TX.okolica}</button></div>
     <div id="ster">
@@ -502,9 +503,22 @@ export async function uruchom(cfg) {
           layout: { "text-field": NAZWA, "text-font": ["Noto Sans Medium"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-max-width": 9, "text-optional": true },
           paint: { "text-color": "#10294f", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } }, pod);
         const karta = $("karta"); $("k-x").onclick = () => { karta.style.display = "none"; };
+        // kategorie: po wybraniu jednej jej punkty widać od razu, na każdym powiększeniu (decyzja Andrzeja 8.12); bez wyboru — jak dotąd, dopiero z bliska
+        let wybrana = null;
+        const R0 = map.getPaintProperty("punkty", "circle-radius"), O0 = map.getPaintProperty("punkty", "circle-opacity");
+        const kat = $("kat"); kat.innerHTML = ["zobacz", "rob", "jedz", "spij", "sklep"].map((k) => `<button data-k="${k}" aria-pressed="false"><i style="background:${GR[k][0]}"></i>${GR[k][1]}</button>`).join("");
+        kat.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return;
+          wybrana = wybrana === b.dataset.k ? null : b.dataset.k; karta.style.display = "none";
+          kat.querySelectorAll("button").forEach((x) => { const on = x.dataset.k === wybrana; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+          const f = wybrana ? ["==", ["get", "g"], wybrana] : null;
+          map.setFilter("punkty", f); map.setFilter("punkty_nazwy", f);
+          map.setLayerZoomRange("punkty", wybrana ? 7 : 11.6, 24);
+          map.setPaintProperty("punkty", "circle-radius", wybrana ? ["interpolate", ["linear"], ["zoom"], 8, 5.5, 14, 8, 17, 10] : R0);
+          map.setPaintProperty("punkty", "circle-opacity", wybrana ? 1 : O0); map.setPaintProperty("punkty", "circle-stroke-opacity", wybrana ? 1 : O0);
+        };
         map.on("click", (e) => {
           const pole = [[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]];
-          const fs = map.getZoom() < 11.6 ? [] : map.queryRenderedFeatures(pole, { layers: ["punkty"] });
+          const fs = map.getZoom() < 11.6 && !wybrana ? [] : map.queryRenderedFeatures(pole, { layers: ["punkty"] });
           if (!fs.length) {
             const sp = map.getLayer("splywy") ? map.queryRenderedFeatures(pole, { layers: ["splywy"] }) : [];
             if (!sp.length) { karta.style.display = "none"; return; }

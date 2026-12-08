@@ -846,7 +846,7 @@ function initMap(){
   if(typeof L==="undefined"){$("map").innerHTML='<p class="empty">'+esc(T("mapNet"))+'</p>';return;}
   map=L.map("map").setView(HOME,10);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,crossOrigin:true,attribution:ZR_OSM+ZR_WIECEJ()}).addTo(map);
-  L.marker([54.2755,17.58905],{icon:pinIcon("kayak","#c62f3b",true),zIndexOffset:1000,title:"ekajaki.pl"}).bindPopup("<b>ekajaki.pl</b> · Łupawsko 12A<br>"+esc(T("here"))).addTo(map);
+  L.marker([54.27538,17.5884],{icon:pinIcon("kayak","#c62f3b",true),zIndexOffset:1000,title:"ekajaki.pl"}).bindPopup("<b>ekajaki.pl</b> · Łupawsko 12A<br>"+esc(T("here"))).addTo(map);
   var ov={};
   LAY.forEach(function(l){layers[l[0]]=L.layerGroup();if(l[0]==="atrakcje")layers[l[0]].addTo(map);
     ov['<span class="lay-ic" style="--c:'+l[1]+'">'+(window.ICONS[LAYICO[l[0]]]||"")+'</span> '+esc(T("lay_"+l[0]))]=layers[l[0]];});

@@ -15,7 +15,7 @@ function kmBaza(o) { if (!o.ll) return o.km == null ? null : o.km; const r = DRO
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "miejsca");
 const SITE = "https://przewodnik.lupawsko.com";
-const BASE_LL = [54.2755, 17.58905]; /* Łupawsko 12A */
+const BASE_LL = [54.27538, 17.5884]; /* Łupawsko 12A */
 const SECTION_FILES = ["index", "atrakcje", "rozrywka", "jedzenie", "imprezy", "sklepy", "deszcz"];
 const today = (() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
 
