@@ -3,7 +3,7 @@
    - zdjęcia i kafle mapy: osobna, trwała pamięć – NIE kasuje się przy aktualizacji przewodnika,
    - kafle mapy 9–11 (cały region) zapisują się po załadowaniu strony, gdy zasięg jest dobry (strona wysyła „kafle-start”); „Zapisz na offline” dociąga resztę (offline-lista.json),
    - pogoda, IMGW i baza wpisów: sieć z limitem czasu, a bez zasięgu ostatnia kopia. */
-var V="przewodnik-20261208g", MEDIA="przewodnik-media",
+var V="przewodnik-20261208h", MEDIA="przewodnik-media",
 CORE=["./","index.html","app.js","dane.js","i18n.js","i18n-dane.js","szukaj-dane.js","foto/foto.js","ukryte.json","drogi.js","mapa/mapa-region-800.webp","icons.js","config.js","manifest.webmanifest","vendor/leaflet.js","rozeta.svg","logo-lupawsko.png","favicon.png","haft.svg","ornament.svg","wzor.svg","rozeta-linia.svg","vendor/leaflet.css","vendor/images/layers.png","vendor/images/layers-2x.png","zrodla-mapy.html"];
 var MAPA="przewodnik-mapa";
 var KEEP={"przewodnik-tiles-2":1,"przewodnik-ext":1,"przewodnik-mapa":1};KEEP[MEDIA]=1;
