@@ -5,7 +5,7 @@
 var UI={
  en:{
   "st.q":"What are you looking for? e.g. kids, castle, rainy day…","sos.h":"In an emergency","sos.l":"On the water or in the forest there is often no address. Get your position and give it to the 112 operator.","sos.b":"<i data-ic=\"pin\"></i> Show my position","sos.b2":"<i data-ic=\"pin\"></i> Show my position","st.fav":"My plan","st.favl":"Places you marked with a star <i data-ic=\"star\"></i>. Saved only on this phone.",
-  "hdr.t":"Łupawsko &amp; surroundings",
+  "hdr.t":"<span class=\"sr\">Łupawsko </span>&amp; surroundings",
   "hdr.s":"Pocket guide: Lake Jasień, the Łupawa valley, Bytów",
   "st.h":"Welcome to Łupawsko!",
   "st.l":"You are staying on Lake Jasień, inside the “Słupia Valley” Landscape Park. Here are the essentials. Everything else is in the menu at the bottom.",
@@ -49,7 +49,7 @@ var UI={
  },
  de:{
   "st.q":"Was suchen Sie? z. B. Kinder, Burg, Regenwetter…","sos.h":"Im Notfall","sos.l":"Auf dem Wasser oder im Wald gibt es oft keine Adresse. Ermitteln Sie Ihren Standort und nennen Sie ihn der Notrufzentrale 112.","sos.b":"<i data-ic=\"pin\"></i> Meinen Standort zeigen","sos.b2":"<i data-ic=\"pin\"></i> Meinen Standort zeigen","st.fav":"Mein Plan","st.favl":"Mit Stern <i data-ic=\"star\"></i> markierte Orte. Nur auf diesem Telefon gespeichert.",
-  "hdr.t":"Łupawsko und Umgebung",
+  "hdr.t":"<span class=\"sr\">Łupawsko </span>und Umgebung",
   "hdr.s":"Taschenführer: Jasień-See, Łupawa-Tal, Bytów",
   "st.h":"Willkommen in Łupawsko!",
   "st.l":"Sie wohnen am Jasień-See im Landschaftsschutzpark „Słupia-Tal“. Hier finden Sie das Wichtigste. Alles Weitere im Menü unten.",
