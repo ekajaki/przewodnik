@@ -4,7 +4,8 @@
 // kadr=lat,lng,zoomLeaflet (start w zadanym kadrze — do zrzutów).
 const BAZA = new URL(".", import.meta.url).href;
 const Q = new URLSearchParams(location.search);
-export const POLE = [17.58905, 54.2755];                 // pole namiotowe eKajaki, jak w mapie do chodzenia
+export const POLE = [17.58840, 54.27538];                // baza eKajaki = punkt wizytówki Google „ekajaki.pl - Spływy Kajakowe” (decyzja Andrzeja 8.12)
+const WIDOK_OKOLICA = [17.47, 54.16, 17.72, 54.385];     // pierwszy widok: Łupawsko i okolice, z Bytowem (decyzja Andrzeja 8.12)
 const OKOLICA = [17.436, 54.187, 17.744, 54.367];       // obszar danych szczegółowych 20 × 20 km
 // Zasięg kafli regionu na kolejnych poziomach (W, S, E). Północ to morze — domalowujemy je sami aż do POLNOC.
 const ZASIEG = { 7: [14.062, 52.483, 19.688], 8: [15.469, 53.331, 19.688], 9: [16.172, 53.749, 18.984], 10: [16.523, 53.749, 18.633], 11: [16.699, 53.853, 18.457], 12: [16.787, 53.904, 18.369] };
@@ -17,21 +18,21 @@ const TXW = {
     bazaNapis: "eKajaki · Łupawsko", szukam: "Szukam pozycji…", brakGeo: "Ta przeglądarka nie podaje pozycji.", poza: "Jesteś poza obszarem tej mapy — około {km} km od pola namiotowego.", odmowa: "Telefon nie pozwolił tej stronie odczytać pozycji.", brakPoz: "Nie udało się ustalić pozycji. Spróbuj pod gołym niebem.",
     blad1: "Ta przeglądarka nie potrafi narysować mapy.",
     L: { baza: "Baza eKajaki, Łupawsko", miasto: "miasto", wies: "wieś", eks: "droga ekspresowa", kraj: "droga krajowa", woj: "droga wojewódzka", lok: "droga lokalna", glowna: "droga główna (krajowa, wojewódzka)", lesna: "droga leśna", sciezka: "ścieżka", pomost: "pomost", kolej: "kolej",
-      woda: "jezioro, morze", rzeka: "rzeka", las: "las", piasek: "plaża, wydmy", zabud: "zabudowa", pn: "park narodowy", rez: "rezerwat, park krajobrazowy (granica)", granica: "granica gminy, powiatu", rower: "trasa rowerowa z przewodnika", rzezba: "cieniowanie rzeźby terenu (tylko 20 km wokół bazy)",
+      woda: "jezioro, morze", rzeka: "rzeka", las: "las", piasek: "plaża, wydmy", zabud: "zabudowa", pn: "park narodowy", rez: "rezerwat, park krajobrazowy (granica)", granica: "granica gminy, powiatu", rower: "trasa rowerowa z przewodnika", splyw: "spływ kajakowy eKajaki (dotknij linii)", splywK: "Spływ kajakowy eKajaki", rzezba: "cieniowanie rzeźby terenu (tylko 20 km wokół bazy)",
       zobacz: "co zobaczyć", rob: "co robić", jedz: "gdzie zjeść", spij: "nocleg", sklep: "sklep, paliwo", info: "informacja",
       hDrogi: "Drogi", hTeren: "Teren i woda", hMiejsca: "Miejscowości", hPunkty: "Miejsca z przewodnika (od dużego powiększenia)", uw: "Numery na tabliczkach to numery dróg. Miejsca z przewodnika pokazują się dopiero po przybliżeniu okolicy bazy." } },
   en: { leg: "Legend", region: "Whole region", baza: "Base", okolica: "Area", plus: "Zoom in", minus: "Zoom out", ja: "My location", zamknij: "Close", zr: "© OpenStreetMap", rzezba: "terrain: GUGiK",
     bazaNapis: "eKajaki · Łupawsko", szukam: "Finding your location…", brakGeo: "This browser does not provide a location.", poza: "You are outside this map — about {km} km from the campsite.", odmowa: "Your phone did not let this page read your location.", brakPoz: "Could not find your location. Try under open sky.",
     blad1: "This browser cannot draw the map.",
     L: { baza: "eKajaki base, Łupawsko", miasto: "town", wies: "village", eks: "expressway", kraj: "national road", woj: "regional road", lok: "local road", glowna: "main road (national, regional)", lesna: "forest road", sciezka: "path", pomost: "jetty", kolej: "railway",
-      woda: "lake, sea", rzeka: "river", las: "forest", piasek: "beach, dunes", zabud: "built-up area", pn: "national park", rez: "nature reserve, landscape park (boundary)", granica: "municipal / county boundary", rower: "cycle route from the guide", rzezba: "terrain shading (only 20 km around the base)",
+      woda: "lake, sea", rzeka: "river", las: "forest", piasek: "beach, dunes", zabud: "built-up area", pn: "national park", rez: "nature reserve, landscape park (boundary)", granica: "municipal / county boundary", rower: "cycle route from the guide", splyw: "eKajaki kayak trip (tap the line)", splywK: "eKajaki kayak trip", rzezba: "terrain shading (only 20 km around the base)",
       zobacz: "sights", rob: "things to do", jedz: "food", spij: "accommodation", sklep: "shop, fuel", info: "information",
       hDrogi: "Roads", hTeren: "Land and water", hMiejsca: "Places", hPunkty: "Places from the guide (when zoomed in)", uw: "Numbers on the signs are road numbers. Places from the guide appear only after zooming in near the base." } },
   de: { leg: "Legende", region: "Region", baza: "Basis", okolica: "Umgebung", plus: "Vergrößern", minus: "Verkleinern", ja: "Mein Standort", zamknij: "Schließen", zr: "© OpenStreetMap", rzezba: "Gelände: GUGiK",
     bazaNapis: "eKajaki · Łupawsko", szukam: "Standort wird gesucht…", brakGeo: "Dieser Browser liefert keinen Standort.", poza: "Sie sind außerhalb dieser Karte — etwa {km} km vom Campingplatz entfernt.", odmowa: "Das Telefon hat dieser Seite den Standort nicht erlaubt.", brakPoz: "Der Standort konnte nicht ermittelt werden.",
     blad1: "Dieser Browser kann die Karte nicht darstellen.",
     L: { baza: "eKajaki-Basis, Łupawsko", miasto: "Stadt", wies: "Dorf", eks: "Schnellstraße", kraj: "Landesstraße", woj: "Woiwodschaftsstraße", lok: "Nebenstraße", glowna: "Hauptstraße", lesna: "Waldweg", sciezka: "Pfad", pomost: "Steg", kolej: "Eisenbahn",
-      woda: "See, Meer", rzeka: "Fluss", las: "Wald", piasek: "Strand, Dünen", zabud: "Bebauung", pn: "Nationalpark", rez: "Naturschutzgebiet, Landschaftspark (Grenze)", granica: "Gemeinde- / Kreisgrenze", rower: "Radroute aus dem Reiseführer", rzezba: "Geländeschummerung (nur 20 km um die Basis)",
+      woda: "See, Meer", rzeka: "Fluss", las: "Wald", piasek: "Strand, Dünen", zabud: "Bebauung", pn: "Nationalpark", rez: "Naturschutzgebiet, Landschaftspark (Grenze)", granica: "Gemeinde- / Kreisgrenze", rower: "Radroute aus dem Reiseführer", splyw: "Kajaktour von eKajaki (Linie antippen)", splywK: "Kajaktour von eKajaki", rzezba: "Geländeschummerung (nur 20 km um die Basis)",
       zobacz: "Sehenswertes", rob: "Aktivitäten", jedz: "Essen", spij: "Unterkunft", sklep: "Laden, Tanken", info: "Information",
       hDrogi: "Straßen", hTeren: "Gelände und Wasser", hMiejsca: "Orte", hPunkty: "Orte aus dem Reiseführer (erst beim Heranzoomen)", uw: "Die Zahlen auf den Schildern sind Straßennummern. Orte aus dem Reiseführer erscheinen erst nach dem Heranzoomen." } }
 };
@@ -315,6 +316,7 @@ function legenda(cfg) {
     r.push(W(lin("#a7b1b3", 1.6, null, "2 4"), T.kolej));
   }
   if (cfg.szczegoly) r.push(W(lin("#1a73e8", 2.6, "#ffffff", "6 4"), T.rower));
+  if (cfg.szczegoly) r.push(W(lin("#0b8a94", 3, "#ffffff"), T.splyw));
   r.push(`<h3>${T.hTeren}</h3>`);
   if (c) {
     r.push(W(pole(K.woda, K.brzeg), T.woda)); r.push(W(lin(K.rzeka, 2.4), T.rzeka));
@@ -442,7 +444,7 @@ export async function uruchom(cfg) {
 
     // widok otwarcia: od Ustki po Kościerzynę, morze u góry, baza w środku; ?kadr=lat,lng,zoomLeaflet do zrzutów
     const kadr = (Q.get("kadr") || "").split(",").map(Number);
-    const otworz = (anim) => map.fitBounds(OTWARCIE, { padding: { top: 0, bottom: 60, left: 0, right: 0 }, animate: !!anim, maxZoom: 9 });
+    const otworz = (anim) => map.fitBounds(WIDOK_OKOLICA, { padding: { top: 50, bottom: 70, left: 0, right: 0 }, animate: !!anim, maxZoom: 12 });
     if (kadr.length === 3 && kadr.every((x) => isFinite(x))) map.jumpTo({ center: [kadr[1], kadr[0]], zoom: kadr[2] - 1 }); else otworz(false);
 
     map.addControl(new ml.ScaleControl({ unit: "metric", maxWidth: 110 }), "bottom-left");
@@ -485,6 +487,11 @@ export async function uruchom(cfg) {
         map.addSource("trasy", { type: "geojson", data: dm.trasy }); map.addSource("punkty", { type: "geojson", data: dm.punkty });
         const pod = "baza_kropka" in map.style._layers ? "baza_kropka" : "baza_napis";
         const podNapisy = (warstwy.find((l) => l.type === "symbol") || { id: pod }).id;      // trasy rysują się POD napisami mapy
+        // spływy eKajaki: ślady tras jednodniowych i odcinków rzek z panelu (migracja 186), uproszczone do ok. 10 m
+        try { map.addSource("splywy", { type: "geojson", data: await (await fetch(BAZA + "splywy.json")).json() });
+          map.addLayer({ id: "splywy_tlo", type: "line", source: "splywy", minzoom: 8, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 3.5, 13, 6.5], "line-opacity": .85 } }, podNapisy);
+          map.addLayer({ id: "splywy", type: "line", source: "splywy", minzoom: 8, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#0b8a94", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.8, 13, 3.6] } }, podNapisy);
+        } catch (e) { console.warn("splywy:", e); }
         map.addLayer({ id: "trasy_tlo", type: "line", source: "trasy", minzoom: 11, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#ffffff", "line-width": 5, "line-opacity": ["interpolate", ["linear"], ["zoom"], 11, 0, 11.8, .8] } }, podNapisy);
         map.addLayer({ id: "trasy", type: "line", source: "trasy", minzoom: 11, paint: { "line-color": "#1a73e8", "line-width": 2.6, "line-dasharray": [2.5, 1.5], "line-opacity": ["interpolate", ["linear"], ["zoom"], 11, 0, 11.8, 1] } }, podNapisy);
         // punkty: kółka nad napisami mapy, jak w mapie do chodzenia. Próba „punkty jako znaki, które napisy omijają” (sprawdzona 2026-12-08)
@@ -496,9 +503,14 @@ export async function uruchom(cfg) {
           paint: { "text-color": "#10294f", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } }, pod);
         const karta = $("karta"); $("k-x").onclick = () => { karta.style.display = "none"; };
         map.on("click", (e) => {
-          if (map.getZoom() < 11.6) return;
-          const fs = map.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: ["punkty"] });
-          if (!fs.length) { karta.style.display = "none"; return; }
+          const pole = [[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]];
+          const fs = map.getZoom() < 11.6 ? [] : map.queryRenderedFeatures(pole, { layers: ["punkty"] });
+          if (!fs.length) {
+            const sp = map.getLayer("splywy") ? map.queryRenderedFeatures(pole, { layers: ["splywy"] }) : [];
+            if (!sp.length) { karta.style.display = "none"; return; }
+            const dz = [...new Set(sp.filter((f) => f.properties.t === "dzien").map((f) => f.properties.n))], rz = [...new Set(sp.filter((f) => f.properties.t !== "dzien").map((f) => f.properties.n))];
+            $("k-i").style.background = "#0b8a94"; $("k-g").textContent = T.splywK; $("k-n").textContent = (dz.length ? dz : rz).join(" · "); $("k-p").textContent = dz.length ? rz.join(" · ") : ""; karta.style.display = "block"; return;
+          }
           const wl = fs[0].properties, g = GR[wl.g] || ["#10294f", ""];
           $("k-i").style.background = g[0]; $("k-g").textContent = g[1]; $("k-n").textContent = wl["n_" + JEZ] || wl.n; $("k-p").textContent = wl["p_" + JEZ] || wl.p || ""; karta.style.display = "block";
         });
