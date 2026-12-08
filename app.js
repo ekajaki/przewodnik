@@ -15,6 +15,7 @@ function dist(ll,from){from=from||ORIGIN;var R=6371,toR=Math.PI/180,dLa=(ll[0]-f
 /* ZASADA PRZEWODNIKA: listy od najbliższego do najdalszego wg TRASY SAMOCHODEM z bazy eKajaki (drogi.js, OSRM).
    Wyjątki: ścieżki piesze i rowerowe – linia prosta; „od mnie” (GPS) – linia prosta od telefonu;
    miejsce bez policzonej trasy (np. świeżo dodane w panelu) – linia prosta × 1,3 do najbliższej przebudowy. */
+var JASIEN_KARTY=["Jezioro Jasień","Wrak kutra na Jasieniu Południowym"];
 function topoUrl(ll){return "https://mapy.com/fnc/v1/showmap?mapset=outdoor&center="+(+ll[1]).toFixed(5)+","+(+ll[0]).toFixed(5)+"&zoom=15&marker=true";}
 function isTrail(o){var n=String(o&&o.n||"");return /(ścieżk|szlak|trasa rowerow|pętla|rowerem)/i.test(n)&&!/kajak|spływ/i.test(n);}
 function roadKm(o){var D=window.DROGI;if(!D||!o.ll)return null;var r=D[(+o.ll[0]).toFixed(5)+","+(+o.ll[1]).toFixed(5)];return r?r[0]:null;}
@@ -119,6 +120,8 @@ function card(o0,opts){
   if(o.cen&&o.cen.length)h+='<details class="cennik"><summary><b>'+esc(T("cennik")||"Cennik")+'</b>'+cenOd(o.cen)+'</summary><ul>'+o.cen.map(function(r){return '<li><span class="cn">'+esc(r[0])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</span><span class="cp">'+esc(r[1])+'</span></li>'}).join("")+'</ul>'+(o0.cz?'<p class="cz">'+esc(T("cenDate")+o0.cz)+'</p>':'')+'</details>';
   h+='<div class="acts">'+(o0.acc==="zakaz"?'':'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(mapsUrl(o0))+'">'+ic('route')+' '+esc(T(walkable(o0)?"navWalk":"nav"))+'</a>');
   if(o0.t)h+='<a class="btn" href="tel:'+String(o0.t).replace(/[^\d+]/g,"")+'">'+ic('phone')+' '+esc(telFmt(o0.t))+'</a>';
+  /* R-470 M57: interaktywna strona jeziora (jasien.lupawsko.com) przy karcie jeziora i wraku */
+  if(JASIEN_KARTY.indexOf(o0._orig||o0.n)>=0)h+='<a class="btn" target="_blank" rel="noopener" href="https://jasien.lupawsko.com/">'+ic('sail')+' '+esc(T("jasien"))+'</a>';
   /* R-470 M19: mapa turystyczna (Mapy.com) przy przyrodzie i szlakach; nie przy rezerwatach z zakazem wstępu */
   if(o0.ll&&o0.acc!=="zakaz"&&(isTrail(o0)||(o0.c||[]).indexOf("przyroda")>=0))h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(topoUrl(o0.ll))+'">'+ic('map')+' '+esc(T("topo"))+'</a>';
   var lk=linkWl((window.LINKI_KART||{})[o0._orig||o0.n]), www=lk||o0.w;
@@ -514,6 +517,8 @@ window.__szSearch=szSearch;window.__dOf=dOf;
 /* odnośnik do własnej strony we właściwym języku (LINKI w dane.js) */
 function linkWl(k){var L=k&&window.LINKI&&window.LINKI[k];return L?(L[LANG]||L.pl):"";}
 /* ---------- Twój pobyt ---------- */
+/* R-470 M23 (P13): „Najbliżej” – najbliższy sklep, jedzenie, bankomat, apteka i paliwo trasą z bazy, wyliczane z danych */
+var NB_T={pl:{h:"Najbliżej",sklep:"Sklep",jedz:"Jedzenie",bank:"Bankomat",apt:"Apteka",pal:"Paliwo"},en:{h:"Nearest",sklep:"Shop",jedz:"Food",bank:"Cash machine",apt:"Pharmacy",pal:"Fuel"},de:{h:"In der Nähe",sklep:"Laden",jedz:"Essen",bank:"Geldautomat",apt:"Apotheke",pal:"Tankstelle"}};
 function renderStay(){
   var P=window.POBYT||{}, Lp=(P.i18n&&P.i18n[LANG])||{};
   var rows=[["wifi","wifi"],["meldunek","key"],["cisza","moon"],["smieci","recycle"],["inne","note"]].filter(function(r){return Lp[r[0]]||P[r[0]]}).map(function(r){
@@ -521,7 +526,13 @@ function renderStay(){
   var acts='<a class="btn pri" href="tel:'+P.tel+'">'+ic('phone')+' '+esc(T("callHost"))+'</a>'+
     '<a class="btn" href="sms:'+P.tel+'">'+ic('sms')+' SMS</a>'+
     (P.wa?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+P.wa+'">WhatsApp</a>':'');
+  var NB=NB_T[LANG]||NB_T.pl,near=[["sklep","shop",window.SHOPS,"sklepy",function(o){var c=o.c||[];return c.indexOf("spozywczy")>=0||c.indexOf("market")>=0}],
+    ["jedz","food",window.FOOD,"jedzenie",null],["bank","key",window.SHOPS,"sklepy",function(o){return (o.c||[]).indexOf("bankomat")>=0}],
+    ["apt","sos",window.SHOPS,"sklepy",function(o){return (o.c||[]).indexOf("apteka")>=0}],["pal","fuel",window.FUEL,"sklepy",null]].map(function(r){
+    var a=sortByDist((r[2]||[]).filter(function(o){return o.ll&&(!r[4]||r[4](o))}))[0];if(!a)return "";var L=loc(a),id=r[3]+"/"+oid(a),k=km(a);
+    return '<li>'+ic(r[1])+' <b>'+esc(NB[r[0]])+':</b> <a href="#'+id+'" data-go="'+id+'">'+esc(L.n)+'</a>'+(k?' · '+k:'')+'</li>';}).join("");
   $("stay").innerHTML='<h3>'+ic('stay')+' '+esc(T("stayH"))+'</h3><p class="meta">'+esc(P.adres||"")+'</p>'+(rows.length?'<ul class="info">'+rows.join("")+'</ul>':'')+
+    (near?'<h4 class="ofeH">'+esc(NB.h)+'</h4><ul class="info near">'+near+'</ul>':'')+
     '<div class="acts">'+acts+'</div>'+((P.oferta||[]).length?'<h4 class="ofeH">'+esc(T("hostsH"))+'</h4><div class="ofe">'+P.oferta.map(function(x){var Lx=(x.i18n&&x.i18n[LANG])||{},od=Lx.od||x.od;
       return '<a target="_blank" rel="noopener" href="'+esc(linkWl(x.lk)||x.url)+'">'+ic(x.ico||'web')+'<span>'+esc(Lx.n||x.n)+'</span>'+(od?'<b>'+esc(T("from")+od)+'</b>':'')+'</a>';}).join("")+'</div>'+(P.ofertaData?'<p class="cz">'+esc(T("cenDate")+P.ofertaData)+'</p>':''):'');
 }
