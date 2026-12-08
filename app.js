@@ -177,6 +177,7 @@ function renderRain(){var L=RAIN_T[LANG]||RAIN_T.pl,el=$("rain-chips");
   var a=sortByDist(rainAll()).filter(function(o){return rainCat==="all"||(rainCat==="morze"?rainSea(o):rainKind(o)===rainCat);});
   $("rain-list").innerHTML=a.filter(function(o){return o.pin}).concat(a.filter(function(o){return !o.pin})).map(function(o){return card(o,{sec:"deszcz"})}).join("");
 }
+document.addEventListener("click",function(e){var b=e.target.closest("[data-stayjump]");if(!b)return;e.preventDefault();var s=$("stay");if(s)s.scrollIntoView({behavior:"smooth",block:"start"});});
 document.addEventListener("click",function(e){var b=e.target.closest("[data-rcat]");if(!b)return;rainCat=b.dataset.rcat;renderRain();});
 /* ---------- Sekcje ---------- */
 function renderStatic(){
@@ -475,7 +476,11 @@ function renderSearch(){
   var und={};R.P.phraseTags.forEach(function(t){und[t]=1});R.P.toks.forEach(function(tk){tk.tags.forEach(function(t){und[t]=1})});
   var undT=Object.keys(und).filter(function(t){return X.labels[t]}).slice(0,6);
   if(undT.length)html+='<p class="szh">'+esc(szt("und"))+'</p><div class="szrow">'+undT.map(function(t){return szChip(t,true)}).join("")+'</div>';
+  /* R-470 M39: pytania o Wi-Fi, internet, hasło i zasięg prowadzą do karty „Twój pobyt” */
+  var PB=window.POBYT||{},wf=((PB.i18n&&PB.i18n[LANG])||{}).wifi||PB.wifi;
+  if(wf&&/wi-?fi|wlan|internet|hasł|hasl|password|passwort|zasi[eę]g|signal|empfang|netz/i.test(q))html+='<a class="mszcta" href="#start" data-stayjump>'+ic('wifi')+' <span><b>'+esc(T("stay_wifi"))+'</b><small>'+esc(wf)+'</small></span></a>';
   if(!R.res.length){
+    if(/data-stayjump/.test(html)){box.hidden=false;box.innerHTML=html;return;}
     html+='<p class="empty">'+esc(szt("none").replace("%q",q))+'</p><div class="szrow">'+SZ_IDEAS.map(function(t){return szChip(t,false)}).join("")+'</div>';
     box.hidden=false;box.innerHTML=html;return;}
   if(LANG==="pl"&&(/\bmsz|nabożeńst|liturgi/i.test(q)||und.kosciol))html+='<a class="mszcta" href="#info/msze" data-go="info/msze">'+ic('s-church')+' <span><b>Godziny mszy w okolicy</b><small>wszystkie kościoły na jednej liście, od najbliższego</small></span></a>';

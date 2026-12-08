@@ -638,8 +638,8 @@ var TRASA_ROWER={
 var POBYT={
   adres:"ekajaki.pl · Łupawsko 12A, 77-116 Łupawsko",
   tel:"+48510808333", wa:"",
-  wifi:"", meldunek:"", cisza:"", smieci:"", inne:"",
-  i18n:{en:{},de:{}},
+  wifi:"bezpłatne Wi-Fi przy biurze, hasło dostaniesz w biurze. Na polu jest bardzo dobry zasięg telefonii komórkowej.", meldunek:"", cisza:"", smieci:"", inne:"",
+  i18n:{en:{wifi:"free Wi-Fi by the office – ask for the password at the office. Mobile phone coverage on the campsite is very good."},de:{wifi:"kostenloses WLAN am Büro – das Passwort bekommst du im Büro. Auf dem Platz ist der Handyempfang sehr gut."}},
   ofertaData:"7.12.2026",
   oferta:[
     {ico:"temp",n:"Sauna nad jeziorem",od:"499 zł",lk:"sauna",url:"https://www.ekajaki.pl/sauna-finska-wynajem",
