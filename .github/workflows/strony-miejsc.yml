@@ -24,6 +24,13 @@ jobs:
         env:
           BEZ_FOTO: "1"
         run: node tools/build-miejsca.js
+      - name: Playwright i Chromium
+        run: |
+          npm i --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      # Testy (R-470, M12): zła przebudowa nie trafia na żywo – krok niżej się nie wykona
+      - name: Testy przed zapisem
+        run: node tools/testy.js
       - name: Zapisz zmiany (jeśli są)
         run: |
           git add miejsca sitemap.xml ukryte.json drogi.js tools/drogi-cache.json

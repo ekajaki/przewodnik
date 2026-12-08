@@ -1,0 +1,27 @@
+# Testy przewodnika (R-470, M12): pięć scenariuszy w prawdziwej przeglądarce (start, bez zasięgu po pierwszej
+# wizycie, bez zasięgu po „Zapisz na offline”, aktualizacja wersji, zawieszona baza) i kontrole plików.
+# Odpala się po każdej zmianie na main; nieudany przebieg = mail z GitHuba do właściciela repo.
+# Lokalnie: node tools/testy.js   (hak .githooks/pre-push robi to samo przed publikacją)
+name: Testy przewodnika
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Playwright i Chromium
+        run: |
+          npm i --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Testy
+        run: node tools/testy.js
