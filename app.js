@@ -634,13 +634,13 @@ function openMapFS(){
   $("mfs-hint").textContent=mft("hint");$("mfs-hint").hidden=!!mfsLast;
   ov.hidden=false; document.documentElement.classList.add("noscroll");
   if(!mapFS){
-    mapFS=L.map("mapfs-map",{minZoom:9,maxZoom:15,zoomSnap:0.25,tap:true,maxBounds:L.latLngBounds(MAP_REG_B).pad(0.04),maxBoundsViscosity:0.9});window.__mfs=mapFS;
+    mapFS=L.map("mapfs-map",{zoomControl:false,minZoom:9,maxZoom:13.5,zoomSnap:0.25,tap:true,maxBounds:L.latLngBounds(MAP_REG_B).pad(0.04),maxBoundsViscosity:0.9});window.__mfs=mapFS;
     mapFS.attributionControl.setPrefix(false);
     L.tileLayer("mapa/kafle/{z}/{x}/{y}.webp",{minZoom:9,maxNativeZoom:12,maxZoom:15,bounds:MAP_REG_B,noWrap:true,attribution:'Mapa: eKajaki.pl · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© autorzy OpenStreetMap</a> (ODbL), <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>, <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>'+ZR_WIECEJ()}).addTo(mapFS);
     L.tileLayer("mapa/kafle/{z}/{x}/{y}.webp",{minZoom:(window.devicePixelRatio||1)>1.4?11:12.5,minNativeZoom:13,maxNativeZoom:13,maxZoom:15,bounds:MAP_DET_B,noWrap:true}).addTo(mapFS);
     mapFS.on("click",function(e){mfsNear([e.latlng.lat,e.latlng.lng]);$("mfs-hint").hidden=true;});
-    L.control.scale({imperial:false}).addTo(mapFS);
-    var Ctl=L.Control.extend({options:{position:"topleft"},onAdd:function(){
+    L.control.scale({imperial:false}).addTo(mapFS);L.control.zoom({position:"bottomright"}).addTo(mapFS);
+    var Ctl=L.Control.extend({options:{position:"bottomright"},onAdd:function(){
       var w=L.DomUtil.create("div","leaflet-bar mfs-ctl");
       var b=L.DomUtil.create("button","bk-loc",w);b.type="button";b.title=mft("me");b.setAttribute("aria-label",mft("me"));b.innerHTML=ic('pin');
       var a=L.DomUtil.create("button","bk-loc",w);a.type="button";a.title=mft("all");a.setAttribute("aria-label",mft("all"));a.innerHTML=ic('sights');
@@ -696,7 +696,9 @@ document.addEventListener("click",function(e){
   if(e.target.closest("[data-mapfs].m5")&&mapaNowa()){e.preventDefault();openMapaW();return;}
   if(e.target.closest("[data-mapfs]")){e.preventDefault();openMapFS();return;}
   if(e.target.closest("[data-mapclose]")){e.preventDefault();closeMapFS();return;}
-  var c=e.target.closest("[data-mfsc]");if(c){mfsOn[c.dataset.mfsc]=!mfsOn[c.dataset.mfsc];mfsChips();mfsDraw();return;}
+  var c=e.target.closest("[data-mfsc]");if(c){mfsOn[c.dataset.mfsc]=!mfsOn[c.dataset.mfsc];mfsChips();
+    /* nic jeszcze nie wskazano: pokaż miejsca wokół środka kadru, żeby dotknięcie kategorii od razu coś dawało */
+    if(!mfsLast&&mapFS){var ce=mapFS.getCenter();mfsNear([ce.lat,ce.lng]);$("mfs-hint").hidden=true;}else mfsDraw();return;}
   if(e.target.closest("[data-mfsx]")){$("mfs-sheet").hidden=true;if(mfsCircle){mapFS.removeLayer(mfsCircle);mfsCircle=null;}if(mfsDot){mapFS.removeLayer(mfsDot);mfsDot=null;}if(mfsPins)mfsPins.clearLayers();mfsLast=null;$("mfs-hint").hidden=false;return;}
   var r=e.target.closest("[data-mfsi]");if(r){var x=MFS_CUR[+r.dataset.mfsi];if(x)mfsGo(x);}
 });
