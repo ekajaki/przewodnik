@@ -672,15 +672,31 @@ function closeMapFS(fromPop){
 var MAPAW_T={pl:{t:"Mapa okolicy",r:"Cały region"},en:{t:"Area map",r:"Whole region"},de:{t:"Umgebungskarte",r:"Ganze Region"}};
 function mapaNowa(){try{var m=(location.search.match(/[?&]mapa=(nowa|stara)/)||[])[1];if(m)localStorage.setItem("mapa",m);return localStorage.getItem("mapa")!=="stara";}catch(e){return true;}}
 mapaNowa();
-function openMapaW(){
-  zlicz("mapa","chodzenie");
+/* Mapa regionu z własnego pliku (od regionu po ścieżkę) zastępuje rysunek powiększany — decyzja Andrzeja 8.12.2026.
+   Rysunek zostaje jako zapas: bez zasięgu (nowa mapa nie jest jeszcze zapisywana w telefonie) i pod adresem ?mapa=stara. */
+function mapaRegNowa(){return mapaNowa()&&navigator.onLine!==false&&!!window.WebGLRenderingContext;}
+function openMapaReg(){if(mapaRegNowa())openMapaW(true);else openMapFS();}
+var MAPAR_IT=[];
+window.addEventListener("message",function(e){
+  if(e.origin!==location.origin||!e.data||!e.data.mapaR)return;
+  var f=$("mapaw-f");if(!f||e.source!==f.contentWindow)return;
+  if(e.data.mapaR==="gotowa"){
+    MAPAR_IT=mfsItems();
+    f.contentWindow.postMessage({mapaR:"punkty",kat:mfsCats().map(function(c){return {k:c[0],col:c[1],n:mfsLabel(c[0])}}),
+      lista:MAPAR_IT.map(function(x,i){var L0=loc(x.o);return {i:i,n:L0.n||x.o.n,p:L0.p||x.o.p||"",g:x.cat,ll:x.o.ll}})},location.origin);
+  }else if(e.data.mapaR==="otworz"){var x=MAPAR_IT[+e.data.i];if(x){closeMapaW();setTimeout(function(){mfsGo(x)},80);}}
+});
+function openMapaW(reg){
+  reg=reg===true;
+  zlicz("mapa",reg?"region":"chodzenie");
   var t=MAPAW_T[LANG]||MAPAW_T.pl, ov=$("mapaw");
   if(!ov){document.body.insertAdjacentHTML("beforeend",'<div id="mapaw" class="bikefs" role="dialog" aria-modal="true" aria-labelledby="mapaw-t">'+
     '<div class="bikefs-bar"><b id="mapaw-t"></b><span><button class="btn" data-mapawreg></button> <button class="btn" data-mapawclose></button></span></div>'+
     '<iframe id="mapaw-f" title="" allow="geolocation" style="flex:1;width:100%;border:0;display:block"></iframe></div>');ov=$("mapaw");}
-  $("mapaw-t").innerHTML=ic('map')+' '+esc(t.t); $("mapaw-f").title=t.t;
-  ov.querySelector("[data-mapawreg]").textContent=t.r; ov.querySelector("[data-mapawclose]").innerHTML='✕ '+esc(mft("c"));
-  var adr="mapa-proba/?w=1&l="+LANG; if($("mapaw-f").getAttribute("src")!==adr)$("mapaw-f").src=adr;
+  var tyt=reg?mft("t"):t.t;
+  $("mapaw-t").innerHTML=ic('map')+' '+esc(tyt); $("mapaw-f").title=tyt;
+  ov.querySelector("[data-mapawreg]").textContent=t.r; ov.querySelector("[data-mapawreg]").hidden=reg; ov.querySelector("[data-mapawclose]").innerHTML='✕ '+esc(mft("c"));
+  var adr=(reg?"mapa-proba/region/?w=1&et=0&l=":"mapa-proba/?w=1&l=")+LANG; if($("mapaw-f").getAttribute("src")!==adr)$("mapaw-f").src=adr;
   ov.hidden=false; document.documentElement.classList.add("noscroll");
   try{history.pushState({mapaw:1},"");}catch(e){}
   ov.querySelector("[data-mapawclose]").focus();
@@ -692,9 +708,9 @@ function closeMapaW(fromPop){
 }
 document.addEventListener("click",function(e){
   if(e.target.closest("[data-mapawclose]")){e.preventDefault();closeMapaW();return;}
-  if(e.target.closest("[data-mapawreg]")){e.preventDefault();closeMapaW();setTimeout(openMapFS,80);return;}
+  if(e.target.closest("[data-mapawreg]")){e.preventDefault();closeMapaW();setTimeout(openMapaReg,80);return;}
   if(e.target.closest("[data-mapfs].m5")&&mapaNowa()){e.preventDefault();openMapaW();return;}
-  if(e.target.closest("[data-mapfs]")){e.preventDefault();openMapFS();return;}
+  if(e.target.closest("[data-mapfs]")){e.preventDefault();openMapaReg();return;}
   if(e.target.closest("[data-mapclose]")){e.preventDefault();closeMapFS();return;}
   var c=e.target.closest("[data-mfsc]");if(c){mfsOn[c.dataset.mfsc]=!mfsOn[c.dataset.mfsc];mfsChips();
     /* nic jeszcze nie wskazano: pokaż miejsca wokół środka kadru, żeby dotknięcie kategorii od razu coś dawało */

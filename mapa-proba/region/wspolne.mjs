@@ -363,7 +363,7 @@ export async function uruchom(cfg) {
     </div>
     <div id="zr"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${TX.zr}</a>${cfg.cien ? " · " + TX.rzezba : ""}</div>
     <div id="leg" role="dialog" aria-label="${TX.leg}"><header><h2>${TX.leg}</h2><button id="leg-x" aria-label="${TX.zamknij}">×</button></header><div id="leg-t"></div></div>
-    <div id="karta"><button id="k-x" aria-label="${TX.zamknij}">×</button><div class="g"><i id="k-i"></i><span id="k-g"></span></div><h2 id="k-n"></h2><p id="k-p"></p></div>
+    <div id="karta"><button id="k-x" aria-label="${TX.zamknij}">×</button><div class="g"><i id="k-i"></i><span id="k-g"></span></div><h2 id="k-n"></h2><p id="k-p"></p><div id="k-l"></div><button id="k-o" hidden></button></div>
     <div id="blad"><p><b>${TX.blad1}</b></p></div>`);
   const $ = (id) => document.getElementById(id);
   try {
@@ -483,6 +483,16 @@ export async function uruchom(cfg) {
         const dm = await (await fetch(BAZA + "dane-mapy.json")).json();
         const DUZA = (t) => t.charAt(0).toUpperCase() + t.slice(1), T = TX.L;
         const GR = { zobacz: ["#2f7d4f", DUZA(T.zobacz)], rob: ["#e07b1a", DUZA(T.rob)], jedz: ["#c8402f", DUZA(T.jedz)], spij: ["#7a4fb3", DUZA(T.spij)], sklep: ["#4b6a8a", DUZA(T.sklep)], info: ["#1a73e8", DUZA(T.info)] };
+        // w przewodniku (ramka, ?w=1): punkty i kategorie podaje strona przewodnika — te same, co na listach, z uwzględnieniem panelu
+        const TW = { pl: ["W pobliżu", "Otwórz w przewodniku", "Brak miejsc w promieniu 8 km"], en: ["Nearby", "Open in the guide", "No places within 8 km"], de: ["In der Nähe", "Im Reiseführer öffnen", "Keine Orte im Umkreis von 8 km"] }[JEZ];
+        let osadzona = false, KATY = ["zobacz", "rob", "jedz", "spij", "sklep"];
+        if (Q.get("w") === "1" && window.parent !== window) {
+          const od = await new Promise((res) => { const h = (ev) => { if (ev.origin === location.origin && ev.data && ev.data.mapaR === "punkty") { removeEventListener("message", h); res(ev.data); } };
+            addEventListener("message", h); try { parent.postMessage({ mapaR: "gotowa" }, location.origin); } catch (e) {} setTimeout(() => res(null), 4000); });
+          if (od && od.lista && od.kat) { osadzona = true; for (const k in GR) delete GR[k]; od.kat.forEach((c) => { GR[c.k] = [c.col, c.n]; }); KATY = od.kat.map((c) => c.k);
+            dm.punkty = { type: "FeatureCollection", features: od.lista.map((o) => ({ type: "Feature", properties: { n: o.n, p: o.p, g: o.g, i: o.i }, geometry: { type: "Point", coordinates: [o.ll[1], o.ll[0]] } })) }; }
+        }
+        if (Q.get("et") === "0") document.body.classList.add("bez-et");
         const KOLOR = ["match", ["get", "g"]]; for (const k in GR) KOLOR.push(k, GR[k][0]); KOLOR.push("#10294f");
         const NAZWA = JEZ === "pl" ? ["get", "n"] : ["coalesce", ["get", "n_" + JEZ], ["get", "n"]];
         map.addSource("trasy", { type: "geojson", data: dm.trasy }); map.addSource("punkty", { type: "geojson", data: dm.punkty });
@@ -502,13 +512,13 @@ export async function uruchom(cfg) {
         map.addLayer({ id: "punkty_nazwy", type: "symbol", source: "punkty", minzoom: 13.2,
           layout: { "text-field": NAZWA, "text-font": ["Noto Sans Medium"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-max-width": 9, "text-optional": true },
           paint: { "text-color": "#10294f", "text-halo-color": "#ffffff", "text-halo-width": 1.6 } }, pod);
-        const karta = $("karta"); $("k-x").onclick = () => { karta.style.display = "none"; };
+        const karta = $("karta");
         // kategorie: po wybraniu jednej jej punkty widać od razu, na każdym powiększeniu (decyzja Andrzeja 8.12); bez wyboru — jak dotąd, dopiero z bliska
         let wybrana = null;
         const R0 = map.getPaintProperty("punkty", "circle-radius"), O0 = map.getPaintProperty("punkty", "circle-opacity");
-        const kat = $("kat"); kat.innerHTML = ["zobacz", "rob", "jedz", "spij", "sklep"].map((k) => `<button data-k="${k}" aria-pressed="false"><i style="background:${GR[k][0]}"></i>${GR[k][1]}</button>`).join("");
+        const kat = $("kat"); kat.innerHTML = KATY.map((k) => `<button data-k="${k}" aria-pressed="false"><i style="background:${GR[k][0]}"></i>${GR[k][1]}</button>`).join("");
         kat.onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return;
-          wybrana = wybrana === b.dataset.k ? null : b.dataset.k; karta.style.display = "none";
+          wybrana = wybrana === b.dataset.k ? null : b.dataset.k; karta.style.display = "none"; zaznacz(null);
           kat.querySelectorAll("button").forEach((x) => { const on = x.dataset.k === wybrana; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
           const f = wybrana ? ["==", ["get", "g"], wybrana] : null;
           map.setFilter("punkty", f); map.setFilter("punkty_nazwy", f);
@@ -516,17 +526,31 @@ export async function uruchom(cfg) {
           map.setPaintProperty("punkty", "circle-radius", wybrana ? ["interpolate", ["linear"], ["zoom"], 8, 5.5, 14, 8, 17, 10] : R0);
           map.setPaintProperty("punkty", "circle-opacity", wybrana ? 1 : O0); map.setPaintProperty("punkty", "circle-stroke-opacity", wybrana ? 1 : O0);
         };
+        const kO = $("k-o"), kL = $("k-l"); kO.textContent = TW[1];
+        const otworz = (i) => { try { parent.postMessage({ mapaR: "otworz", i: i }, location.origin); } catch (e) {} };
+        kO.onclick = () => otworz(+kO.dataset.i);
+        kL.onclick = (ev) => { const b = ev.target.closest("button"); if (b) otworz(+b.dataset.i); };
+        const pokaz = (kol, grupa, nazwa, opis, i, lista) => { $("k-i").style.background = kol; $("k-g").textContent = grupa; $("k-n").textContent = nazwa; $("k-n").style.display = nazwa ? "" : "none"; $("k-p").textContent = opis || "";
+          kO.hidden = !(osadzona && i != null); if (i != null) kO.dataset.i = i; kL.innerHTML = lista || ""; karta.style.display = "block"; };
+        map.addSource("dotyk", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        map.addLayer({ id: "dotyk", type: "circle", source: "dotyk", paint: { "circle-radius": 7, "circle-color": "#a8462e", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
+        const zaznacz = (ll) => map.getSource("dotyk").setData({ type: "FeatureCollection", features: ll ? [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: ll } }] : [] });
+        $("k-x").onclick = () => { karta.style.display = "none"; zaznacz(null); };
         map.on("click", (e) => {
           const pole = [[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]];
           const fs = map.getZoom() < 11.6 && !wybrana ? [] : map.queryRenderedFeatures(pole, { layers: ["punkty"] });
-          if (!fs.length) {
-            const sp = map.getLayer("splywy") ? map.queryRenderedFeatures(pole, { layers: ["splywy"] }) : [];
-            if (!sp.length) { karta.style.display = "none"; return; }
-            const dz = [...new Set(sp.filter((f) => f.properties.t === "dzien").map((f) => f.properties.n))], rz = [...new Set(sp.filter((f) => f.properties.t !== "dzien").map((f) => f.properties.n))];
-            $("k-i").style.background = "#0b8a94"; $("k-g").textContent = T.splywK; $("k-n").textContent = (dz.length ? dz : rz).join(" · "); $("k-p").textContent = dz.length ? rz.join(" · ") : ""; karta.style.display = "block"; return;
-          }
-          const wl = fs[0].properties, g = GR[wl.g] || ["#10294f", ""];
-          $("k-i").style.background = g[0]; $("k-g").textContent = g[1]; $("k-n").textContent = wl["n_" + JEZ] || wl.n; $("k-p").textContent = wl["p_" + JEZ] || wl.p || ""; karta.style.display = "block";
+          if (fs.length) { const wl = fs[0].properties, g = GR[wl.g] || ["#10294f", ""]; zaznacz(null); pokaz(g[0], g[1], wl["n_" + JEZ] || wl.n, wl["p_" + JEZ] || wl.p || "", osadzona ? wl.i : null); return; }
+          const sp = map.getLayer("splywy") ? map.queryRenderedFeatures(pole, { layers: ["splywy"] }) : [];
+          if (sp.length) { const dz = [...new Set(sp.filter((f) => f.properties.t === "dzien").map((f) => f.properties.n))], rz = [...new Set(sp.filter((f) => f.properties.t !== "dzien").map((f) => f.properties.n))];
+            zaznacz(null); pokaz("#0b8a94", T.splywK, (dz.length ? dz : rz).join(" · "), dz.length ? rz.join(" · ") : "", null); return; }
+          if (!osadzona) { karta.style.display = "none"; return; }
+          // dotknięcie pustego miejsca: „W pobliżu” — najbliższe miejsca przewodnika (wybranej kategorii albo wszystkich), najpierw do 4 km, potem do 8 km
+          const tu = [e.lngLat.lng, e.lngLat.lat], wsz = dm.punkty.features.filter((f) => !wybrana || f.properties.g === wybrana).map((f) => ({ f: f, d: km(tu, f.geometry.coordinates) })).sort((a, b) => a.d - b.d);
+          let bl = wsz.filter((r) => r.d <= 4); if (bl.length < 3) bl = wsz.filter((r) => r.d <= 8);
+          const odl = (d) => (d < 1 ? Math.round(d * 10) * 100 + " m" : (Math.round(d * 10) / 10).toString().replace(".", JEZ === "en" ? "." : ",") + " km");
+          const es = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+          zaznacz(tu); pokaz("#a8462e", TW[0], "", bl.length ? "" : TW[2], null, bl.slice(0, 12).map((r) => { const w = r.f.properties, g = GR[w.g] || ["#10294f", ""];
+            return `<button data-i="${w.i}"><i style="background:${g[0]}"></i><span><b>${es(w.n)}</b><small>${es(g[1])} · ${odl(r.d)}</small></span></button>`; }).join(""));
         });
       } catch (e) { console.warn("punkty:", e); }
     });

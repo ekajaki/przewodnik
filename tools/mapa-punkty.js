@@ -38,7 +38,7 @@ console.log("punkty:", punkty.length, JSON.stringify(ile), "| pominięte bez str
 /* Lista plików mapy do zapisania w telefonie (tryb bez zasięgu) — czyta ją sw.js. */
 const pliki = []; let bajty = 0;
 (function idz(k) { for (const n of fs.readdirSync(k).sort()) { const p = path.join(k, n), st = fs.statSync(p);
-  if (st.isDirectory()) idz(p); else if (n !== "offline-mapa.json" && n[0] !== ".") { pliki.push(path.relative(ROOT, p).split(path.sep).join("/")); bajty += st.size; } } })(path.join(ROOT, "mapa-proba"));
+  if (st.isDirectory()) { if (n !== "region") idz(p); } /* mapa regionu (23 MB) nie wchodzi do zapisu mapy do chodzenia */ else if (n !== "offline-mapa.json" && n[0] !== ".") { pliki.push(path.relative(ROOT, p).split(path.sep).join("/")); bajty += st.size; } } })(path.join(ROOT, "mapa-proba"));
 fs.writeFileSync(path.join(ROOT, "mapa-proba", "offline-mapa.json"), JSON.stringify({ bajty: bajty, pliki: pliki }));
 console.log("offline:", pliki.length, "plików,", (bajty / 1e6).toFixed(1), "MB");
 
