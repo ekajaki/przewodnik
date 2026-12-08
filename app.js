@@ -15,6 +15,7 @@ function dist(ll,from){from=from||ORIGIN;var R=6371,toR=Math.PI/180,dLa=(ll[0]-f
 /* ZASADA PRZEWODNIKA: listy od najbliższego do najdalszego wg TRASY SAMOCHODEM z bazy eKajaki (drogi.js, OSRM).
    Wyjątki: ścieżki piesze i rowerowe – linia prosta; „od mnie” (GPS) – linia prosta od telefonu;
    miejsce bez policzonej trasy (np. świeżo dodane w panelu) – linia prosta × 1,3 do najbliższej przebudowy. */
+function topoUrl(ll){return "https://mapy.com/fnc/v1/showmap?mapset=outdoor&center="+(+ll[1]).toFixed(5)+","+(+ll[0]).toFixed(5)+"&zoom=15&marker=true";}
 function isTrail(o){var n=String(o&&o.n||"");return /(ścieżk|szlak|trasa rowerow|pętla|rowerem)/i.test(n)&&!/kajak|spływ/i.test(n);}
 function roadKm(o){var D=window.DROGI;if(!D||!o.ll)return null;var r=D[(+o.ll[0]).toFixed(5)+","+(+o.ll[1]).toFixed(5)];return r?r[0]:null;}
 function dOf(o){if(!o.ll)return ORIGIN_ME?null:(o.km==null?null:o.km); if(ORIGIN_ME||isTrail(o))return dist(o.ll); var r=roadKm(o); return r!=null?r:dist(o.ll)*1.3;}
@@ -118,6 +119,8 @@ function card(o0,opts){
   if(o.cen&&o.cen.length)h+='<details class="cennik"><summary><b>'+esc(T("cennik")||"Cennik")+'</b>'+cenOd(o.cen)+'</summary><ul>'+o.cen.map(function(r){return '<li><span class="cn">'+esc(r[0])+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</span><span class="cp">'+esc(r[1])+'</span></li>'}).join("")+'</ul>'+(o0.cz?'<p class="cz">'+esc(T("cenDate")+o0.cz)+'</p>':'')+'</details>';
   h+='<div class="acts">'+(o0.acc==="zakaz"?'':'<a class="btn pri" target="_blank" rel="noopener" href="'+esc(mapsUrl(o0))+'">'+ic('route')+' '+esc(T(walkable(o0)?"navWalk":"nav"))+'</a>');
   if(o0.t)h+='<a class="btn" href="tel:'+String(o0.t).replace(/[^\d+]/g,"")+'">'+ic('phone')+' '+esc(telFmt(o0.t))+'</a>';
+  /* R-470 M19: mapa turystyczna (Mapy.com) przy przyrodzie i szlakach; nie przy rezerwatach z zakazem wstępu */
+  if(o0.ll&&o0.acc!=="zakaz"&&(isTrail(o0)||(o0.c||[]).indexOf("przyroda")>=0))h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(topoUrl(o0.ll))+'">'+ic('map')+' '+esc(T("topo"))+'</a>';
   var lk=linkWl((window.LINKI_KART||{})[o0._orig||o0.n]), www=lk||o0.w;
   if(www&&/^https?:\/\//i.test(www))h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(www)+'">'+ic('web')+' '+esc(T(lk?"ask":"web"))+'</a>';
   if(!opts.noShare)h+='<button class="btn ghost" data-share="'+id+'" data-sec="'+sec+'" aria-label="'+esc(T("share"))+'">'+ic('share')+'</button>';
