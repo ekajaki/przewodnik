@@ -157,14 +157,33 @@ function renderSea(){var box=$("sea-dirs");if(!box)return;var W=window.MORZE||[]
     return '<h2 class="sh" id="sea-l-'+w.k+'">'+esc(t.n)+'</h2>'+a.map(function(o){return card(o,{sec:"morze"})}).join("");}).join("");
 }
 document.addEventListener("click",function(e){var a=e.target.closest("[data-seajump]");if(!a)return;e.preventDefault();var h=$("sea-l-"+a.dataset.seajump);if(h)h.scrollIntoView({block:"start"});});
+/* „10 miejsc, których nie można pominąć” (R-470, M38) */
+function renderTop10(){var el=$("top10");if(!el)return;var T10=window.TOP10||[],all={atrakcje:ATTR,rozrywka:FUN,deszcz:RAIN};
+  el.innerHTML=T10.map(function(t,i){var o=null;(all[t.s]||[]).forEach(function(x){if((x._orig||x.n)===t.n)o=x;});if(!o)return "";
+    var L=loc(o),k=km(o),id=t.s+"/"+oid(o);
+    return '<li><a href="#'+id+'" data-go="'+id+'"><span class="tnum">'+(i+1)+'</span><span class="ttx"><b>'+esc(L.n)+'</b><span>'+esc(t[LANG]||t.pl)+'</span>'+(k?'<small>'+ic('pin')+' '+k+'</small>':'')+'</span></a></li>';}).join("");}
+/* „Gdy pada”: filtry (R-470, M3) – muzea i zamki · woda i sauna · ruch i zabawa · nad morzem */
+var rainCat="all";
+var RAIN_T={pl:{muz:"Muzea i zamki",woda:"Baseny i sauna",ruch:"Ruch i zabawa",morze:"Nad morzem"},en:{muz:"Museums & castles",woda:"Pools & sauna",ruch:"Active fun",morze:"By the sea"},de:{muz:"Museen & Burgen",woda:"Bäder & Sauna",ruch:"Bewegung & Spaß",morze:"Am Meer"}};
+function rainKind(o){var n=o._orig||o.n,k=o.kat||"";
+  if(k==="aquapark"||/basen|sauna|spa\b|aqua|pływal|park wodny/i.test(n))return "woda";
+  if(k==="aktywnie"||k==="park"||k==="kregle"||/trampolin|lodowisk|kino|kręgiel|jump/i.test(n))return "ruch";
+  return "muz";}
+function rainSea(o){var t=(window.SZ&&SZ.tagi&&SZ.tagi[o._orig||o.n])||[];return t.indexOf("morze")>=0;}
+function renderRain(){var L=RAIN_T[LANG]||RAIN_T.pl,el=$("rain-chips");
+  if(el)chipRow(el,[["all",T("all")],["muz",L.muz],["woda",L.woda],["ruch",L.ruch],["morze",L.morze]],rainCat,"rcat");
+  var a=sortByDist(rainAll()).filter(function(o){return rainCat==="all"||(rainCat==="morze"?rainSea(o):rainKind(o)===rainCat);});
+  $("rain-list").innerHTML=a.filter(function(o){return o.pin}).concat(a.filter(function(o){return !o.pin})).map(function(o){return card(o,{sec:"deszcz"})}).join("");
+}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-rcat]");if(!b)return;rainCat=b.dataset.rcat;renderRain();});
 /* ---------- Sekcje ---------- */
 function renderStatic(){
   $("plans").innerHTML=PLANS.map(function(p){return planCard(p)}).join("");
   $("rain-plans").innerHTML=RAINPLANS.map(function(p){return planCard(p,true)}).join("");
   $("it-list").innerHTML=sortByDist(IT).map(function(o){return card(o,{noKm:false,sec:"start"})}).join("");
   $("sleep-list").innerHTML=sortByDist(SLEEP).map(function(o){return card(o,{sec:"info"})}).join("");
-  $("rain-list").innerHTML=(function(a){return a.filter(function(o){return o.pin}).concat(a.filter(function(o){return !o.pin}))})(sortByDist(rainAll())).map(function(o){return card(o,{sec:"deszcz"})}).join("");
-  renderEvents(); renderShops(); renderFun(); renderAttr(); renderFood(); renderFavs(); renderStay(); renderBike(); renderSea(); szIdx=null; renderIdeas(); renderSearch(); mapAria();
+  renderRain();
+  renderEvents(); renderShops(); renderFun(); renderAttr(); renderFood(); renderFavs(); renderStay(); renderBike(); renderSea(); renderTop10(); szIdx=null; renderIdeas(); renderSearch(); mapAria();
 }
 /* Atrakcje */
 var cat="all", query="";
@@ -792,6 +811,15 @@ document.addEventListener("click",function(e){
 /* ---------- Pogoda (Open-Meteo, bez klucza) ---------- */
 function wmo(c){if(c===0)return "wx-sun";if(c<=2)return "wx-partly";if(c===3)return "wx-cloud";if(c<=48)return "wx-fog";if(c<=57)return "wx-drizzle";if(c<=67||(c>=80&&c<=82))return "wx-rain";if(c<=86)return "wx-snow";return "wx-storm";}
 var WX=null;
+/* Zdanie o deszczu z godziną (R-470, M34): z prognozy godzinowej na dziś, od bieżącej godziny do 22:00.
+   „Pada do ok. 13:00” · „Pada do wieczora” · „Deszcz od ok. 15:00” · nic, gdy do wieczora sucho. Próg 0,3 mm na godzinę. */
+var RN_T={pl:{until:"Pada do ok. {h}",eve:"Pada do wieczora",from:"Deszcz od ok. {h}"},en:{until:"Rain until about {h}",eve:"Rain until evening",from:"Rain from about {h}"},de:{until:"Regen bis etwa {h}",eve:"Regen bis zum Abend",from:"Regen ab etwa {h}"}};
+function rainLine(){if(!WX||!WX.hourly||!WX.hourly.time)return "";var H=WX.hourly,now=new Date(),L=RN_T[LANG]||RN_T.pl;
+  var pre=now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2)+"-"+("0"+now.getDate()).slice(-2)+"T",hr=now.getHours(),wet=[];
+  for(var h=hr;h<=22;h++){var i=H.time.indexOf(pre+("0"+h).slice(-2)+":00");if(i<0)return "";wet.push((H.precipitation[i]||0)>=0.3);}
+  function hh(h){return ("0"+h).slice(-2)+":00";}
+  if(wet[0]){for(var j=1;j<wet.length;j++)if(!wet[j]&&(j+1>=wet.length||!wet[j+1]))return L.until.replace("{h}",hh(hr+j));return L.eve;}
+  for(var k=1;k<wet.length;k++)if(wet[k])return L.from.replace("{h}",hh(hr+k));return "";}
 function renderWeather(){
   var el=$("wx"); try{renderIdeas();}catch(e){} if(!WX||!WX.daily){el.hidden=true;return;}
   /* prognoza z pamięci telefonu: „Dziś” tylko jeśli naprawdę jest na dziś (bez zasięgu nie pokazujemy wczorajszej) */
@@ -804,13 +832,14 @@ function renderWeather(){
   if(rain)tips.push('<a href="#deszcz" data-go="deszcz">'+ic('rain')+' '+esc(T("wxRain"))+'</a>');
   if(wind)tips.push('<span>'+ic('warn')+' '+esc(T("wxWind"))+'</span>');
   if(d.uv_index_max[i]>=6)tips.push('<span>'+ic('uv')+' '+esc(T("wxUv"))+'</span>');
-  el.innerHTML='<h3>'+ic('weather')+' '+esc(T("wxH"))+'</h3><div class="wxrow">'+day(i,T("today"))+(d.time[i+1]?day(i+1,T("tomorrow")):'')+'</div>'+
+  var rl=rainLine(),rn=$("rain-now");if(rn){rn.hidden=!rl;rn.innerHTML=rl?ic('rain')+' <b>'+esc(rl)+'</b>':'';}
+  el.innerHTML='<h3>'+ic('weather')+' '+esc(T("wxH"))+'</h3>'+(rl?'<p class="wxnow">'+ic('rain')+' <b>'+esc(rl)+'</b></p>':'')+'<div class="wxrow">'+day(i,T("today"))+(d.time[i+1]?day(i+1,T("tomorrow")):'')+'</div>'+
     '<p class="small">'+ic('sunset')+' '+esc(T("sunset"))+' '+sunset+' · '+esc(T("wxSrc"))+'</p>'+(tips.length?'<p class="wxtips">'+tips.join(" ")+'</p>':'');
 }
 (function loadWeather(){
-  var c=store("przewodnik.pogoda"); if(c&&Date.now()-c.t<3*3600e3){WX=c.d;renderWeather();return;} if(c){WX=c.d;}
-  fetch("https://api.open-meteo.com/v1/forecast?latitude="+HOME[0]+"&longitude="+HOME[1]+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,uv_index_max,sunset&timezone=Europe%2FWarsaw&forecast_days=3")
-   .then(function(r){return r.json()}).then(function(j){if(j&&j.daily){WX=j;store("przewodnik.pogoda",{t:Date.now(),d:j});}renderWeather();})
+  var c=store("przewodnik.pogoda2"); if(c&&Date.now()-c.t<3*3600e3){WX=c.d;renderWeather();return;} if(c){WX=c.d;}
+  fetch("https://api.open-meteo.com/v1/forecast?latitude="+HOME[0]+"&longitude="+HOME[1]+"&hourly=precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,uv_index_max,sunset&timezone=Europe%2FWarsaw&forecast_days=3")
+   .then(function(r){return r.json()}).then(function(j){if(j&&j.daily){WX=j;store("przewodnik.pogoda2",{t:Date.now(),d:j});}renderWeather();})
    .catch(function(){renderWeather();});
 })();
 

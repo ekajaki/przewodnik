@@ -23,12 +23,12 @@
 <link rel="preload" as="image" type="image/avif" href="foto/jezioro-jasien.avif" media="(min-width:701px)" fetchpriority="high">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.png?v=20261208l" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20261208l" sizes="any">
+<link rel="icon" href="favicon.png?v=20261208n" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20261208n" sizes="any">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristDestination","name":"Łupawsko i Jezioro Jasień","description":"Wieś nad Jeziorem Jasień w Parku Krajobrazowym Dolina Słupi, gmina Czarna Dąbrówka, powiat bytowski.","geo":{"@type":"GeoCoordinates","latitude":54.27538,"longitude":17.5884},"containedInPlace":{"@type":"AdministrativeArea","name":"Kaszuby, województwo pomorskie"},"publisher":{"@type":"Organization","name":"ekajaki.pl","url":"https://ekajaki.pl","telephone":"+48510808333"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20261208l">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261208n">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -158,6 +158,11 @@ header.top p{display:none;margin:0;font:600 .62rem/1.2 var(--sans);letter-spacin
 .tiles .tile:first-child>span:not(.ico):not(.tph){display:block;font-size:.86rem;color:rgba(255,255,255,.92)}
 .tile[data-go="jedzenie"] .ico{color:var(--kr)} .tile[data-go="rozrywka"] .ico{color:var(--kg)}
 .tile[data-go="imprezy"] .ico{color:#a8282f} .tile[data-go="sklepy"] .ico{color:var(--kb)} .tile[data-go="deszcz"] .ico{color:var(--k2)} .tile[data-go="morze"] .ico{color:#1f6fa3}
+.top10{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}@media (min-width:701px){.top10{grid-template-columns:1fr 1fr}}
+.top10 a{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:56px}
+.top10 .tnum{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--blue);color:#fff;font:700 1rem var(--sans)}
+.top10 .ttx{display:flex;flex-direction:column;gap:2px;min-width:0}.top10 .ttx b{font-size:1.02rem}.top10 .ttx span{font-size:.92rem;line-height:1.35;color:var(--ink2,#3b4556)}.top10 .ttx small{color:var(--muted,#667);font-size:.82rem}.top10 .ttx small .ic svg{width:14px;height:14px;vertical-align:-2px}
+.wxnow{display:flex;align-items:center;gap:8px;margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#e8f1fb;color:#123a6b;font-size:1rem}.wxnow .ic svg{width:20px;height:20px}
 .tile.sos{background:linear-gradient(150deg,#c42733,#8e1520);justify-content:space-between}
 .tile.sos::before{background:url(rozeta.svg) right -26px top -26px/110px no-repeat;opacity:.22}
 .tile.sos .num{font:700 2.6rem/1 var(--serif);color:#fff}
@@ -559,6 +564,10 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
     <a class="tile sos" href="tel:112"><span class="num">112</span><b data-i18n="t7.b">Numer alarmowy</b><span data-i18n="t7.s">Nad wodą: 601 100 100</span></a>
   </div>
 
+  <span class="kick" data-d="kick6">Na początek</span>
+  <h2 class="sh" data-i18n="st.top">10 miejsc, których nie można pominąć</h2>
+  <ol class="top10" id="top10"></ol>
+
   <div class="card" id="wx" hidden aria-live="polite" style="margin-top:14px"></div>
   <div class="card" id="rzeka" hidden style="margin-top:14px"></div>
 
@@ -683,9 +692,11 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
   <div class="vhead" data-ph="deszcz"><h2 data-i18n="ra.h">Gdy pada deszcz</h2></div>
   <div class="haft" aria-hidden="true"></div>
   <p data-i18n="ra.l" class="lead">Bytów jest tylko ok. 20 minut autem, a tam są muzea, basen i kawiarnie. Poniżej gotowe plany i lista miejsc pod dachem.</p>
+  <p class="wxnow" id="rain-now" hidden></p>
   <div id="rain-plans" class="rail"></div>
   <h2 data-i18n="ra.in" class="sh">Pod dachem w okolicy</h2>
   <div class="origin-slot"></div>
+  <div class="chips" id="rain-chips"></div>
   <div id="rain-list"></div>
   <div class="card open">
     <h3 data-i18n="ra.out">Lekki deszcz? Działaj na zewnątrz</h3>
@@ -800,26 +811,26 @@ var q=null;function h(e){var a=e.target.closest&&e.target.closest("[data-go]");i
 document.addEventListener("click",h,true);
 window.__gotowe=function(){document.removeEventListener("click",h,true);var g=document.getElementById("gsearch");
 if(g&&g.value)g.dispatchEvent(new Event("input",{bubbles:true}));if(q){q.classList.remove("czeka");q.click();q=null;}};})();</script>
-<script src="config.js?v=20261208l"></script>
-<script src="dane.js?v=20261208l"></script>
-<script src="icons.js?v=20261208l"></script>
-<script src="foto/foto.js?v=20261208l" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20261208l"></script>
-<script>window.PRZ_V="20261208l";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261208l"><\/script>');</script>
-<script src="szukaj-dane.js?v=20261208l"></script>
-<script src="drogi.js?v=20261208l" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20261208l"></script>
+<script src="config.js?v=20261208n"></script>
+<script src="dane.js?v=20261208n"></script>
+<script src="icons.js?v=20261208n"></script>
+<script src="foto/foto.js?v=20261208n" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20261208n"></script>
+<script>window.PRZ_V="20261208n";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261208n"><\/script>');</script>
+<script src="szukaj-dane.js?v=20261208n"></script>
+<script src="drogi.js?v=20261208n" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20261208n"></script>
 <script>window.__gotowe&&window.__gotowe();
 /* biblioteka map dopiero po treści – nie zabiera łącza danym i aplikacji */
-(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20261208l";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
+(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20261208n";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){
 "use strict";
 var D={
- pl:{kick1:"Odkryj region",kick2:"Jezioro Jasień · Łupawa · Bytów",map:"Mapa okolicy",map2:"Odkryj okolicę",kick3:"Kalendarz",kick4:"Inspiracje",kick5:"Na miejscu",lg1:"woda",lg2:"przyroda",lg3:"zabytki",lg4:"nietypowe",gopen:"Otwórz w Google Maps",mzoom:"Otwórz mapę",mhow:"<b>Jak znaleźć miejsca na mapie?</b> Otwórz mapę i dotknij dowolnego miejsca, np. miejscowości albo jeziora. Pokażemy listę atrakcji, jedzenia, sklepów i innych ciekawych miejsc w promieniu kilku kilometrów, a na mapie zaznaczymy je małymi kropkami.",mcred:"Mapa: eKajaki.pl · dane © autorzy OpenStreetMap (ODbL), OpenMapTiles, OpenFreeMap",mfs:"Mapa okolicy",mclose:"Zamknij",mme:"Pokaż mnie",mout:"Jesteś poza obszarem mapy.",gplaces:"Ciekawe miejsca w okolicy",more:"Więcej",less:"Mniej",ph:"Czego szukasz? np. dla dzieci, zamek, gdy pada",venue:"Miejsce:",photos:"zdjęcia: Wikimedia Commons, autorzy podpisani na zdjęciach"},
- en:{kick1:"Explore the region",kick2:"Lake Jasień · Łupawa · Bytów",map:"Area map",map2:"Discover the area",kick3:"Calendar",kick4:"Inspiration",kick5:"On site",lg1:"water",lg2:"nature",lg3:"heritage",lg4:"unusual",gopen:"Open in Google Maps",mzoom:"Open the map",mhow:"<b>How to find places on the map?</b> Open the map and tap anywhere, e.g. a village or a lake. We will list sights, food, shops and other interesting places within a few kilometres and mark them on the map with small dots.",mcred:"Map: eKajaki.pl · data © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap",mfs:"Area map",mclose:"Close",mme:"Show me",mout:"You are outside the map area.",gplaces:"Places worth a visit",more:"More",less:"Less",ph:"Search, e.g. kids, castle, rainy day",venue:"Venue:",photos:"photos: Wikimedia Commons, authors credited on each photo"},
- de:{kick1:"Region entdecken",kick2:"Jasień-See · Łupawa · Bytów",map:"Umgebungskarte",map2:"Umgebung entdecken",kick3:"Kalender",kick4:"Inspiration",kick5:"Vor Ort",lg1:"Wasser",lg2:"Natur",lg3:"Kulturerbe",lg4:"Ungewöhnlich",gopen:"In Google Maps öffnen",mzoom:"Karte öffnen",mhow:"<b>Wie finde ich Orte auf der Karte?</b> Öffnen Sie die Karte und tippen Sie auf eine beliebige Stelle, z. B. ein Dorf oder einen See. Wir listen Sehenswertes, Essen, Läden und andere interessante Orte im Umkreis von wenigen Kilometern auf und markieren sie mit kleinen Punkten auf der Karte.",mcred:"Karte: eKajaki.pl · Daten © OpenStreetMap-Mitwirkende (ODbL), OpenMapTiles, OpenFreeMap",mfs:"Umgebungskarte",mclose:"Schließen",mme:"Mein Standort",mout:"Sie sind außerhalb des Kartenbereichs.",gplaces:"Sehenswertes in der Umgebung",more:"Mehr",less:"Weniger",ph:"Suche, z. B. Kinder, Burg, Regen",venue:"Ort:",photos:"Fotos: Wikimedia Commons, Urheber auf jedem Foto genannt"}
+ pl:{kick1:"Odkryj region",kick2:"Jezioro Jasień · Łupawa · Bytów",map:"Mapa okolicy",map2:"Odkryj okolicę",kick3:"Kalendarz",kick4:"Inspiracje",kick5:"Na miejscu",kick6:"Na początek",lg1:"woda",lg2:"przyroda",lg3:"zabytki",lg4:"nietypowe",gopen:"Otwórz w Google Maps",mzoom:"Otwórz mapę",mhow:"<b>Jak znaleźć miejsca na mapie?</b> Otwórz mapę i dotknij dowolnego miejsca, np. miejscowości albo jeziora. Pokażemy listę atrakcji, jedzenia, sklepów i innych ciekawych miejsc w promieniu kilku kilometrów, a na mapie zaznaczymy je małymi kropkami.",mcred:"Mapa: eKajaki.pl · dane © autorzy OpenStreetMap (ODbL), OpenMapTiles, OpenFreeMap",mfs:"Mapa okolicy",mclose:"Zamknij",mme:"Pokaż mnie",mout:"Jesteś poza obszarem mapy.",gplaces:"Ciekawe miejsca w okolicy",more:"Więcej",less:"Mniej",ph:"Czego szukasz? np. dla dzieci, zamek, gdy pada",venue:"Miejsce:",photos:"zdjęcia: Wikimedia Commons, autorzy podpisani na zdjęciach"},
+ en:{kick1:"Explore the region",kick2:"Lake Jasień · Łupawa · Bytów",map:"Area map",map2:"Discover the area",kick3:"Calendar",kick4:"Inspiration",kick5:"On site",kick6:"For a start",lg1:"water",lg2:"nature",lg3:"heritage",lg4:"unusual",gopen:"Open in Google Maps",mzoom:"Open the map",mhow:"<b>How to find places on the map?</b> Open the map and tap anywhere, e.g. a village or a lake. We will list sights, food, shops and other interesting places within a few kilometres and mark them on the map with small dots.",mcred:"Map: eKajaki.pl · data © OpenStreetMap contributors (ODbL), OpenMapTiles, OpenFreeMap",mfs:"Area map",mclose:"Close",mme:"Show me",mout:"You are outside the map area.",gplaces:"Places worth a visit",more:"More",less:"Less",ph:"Search, e.g. kids, castle, rainy day",venue:"Venue:",photos:"photos: Wikimedia Commons, authors credited on each photo"},
+ de:{kick1:"Region entdecken",kick2:"Jasień-See · Łupawa · Bytów",map:"Umgebungskarte",map2:"Umgebung entdecken",kick3:"Kalender",kick4:"Inspiration",kick5:"Vor Ort",kick6:"Für den Anfang",lg1:"Wasser",lg2:"Natur",lg3:"Kulturerbe",lg4:"Ungewöhnlich",gopen:"In Google Maps öffnen",mzoom:"Karte öffnen",mhow:"<b>Wie finde ich Orte auf der Karte?</b> Öffnen Sie die Karte und tippen Sie auf eine beliebige Stelle, z. B. ein Dorf oder einen See. Wir listen Sehenswertes, Essen, Läden und andere interessante Orte im Umkreis von wenigen Kilometern auf und markieren sie mit kleinen Punkten auf der Karte.",mcred:"Karte: eKajaki.pl · Daten © OpenStreetMap-Mitwirkende (ODbL), OpenMapTiles, OpenFreeMap",mfs:"Umgebungskarte",mclose:"Schließen",mme:"Mein Standort",mout:"Sie sind außerhalb des Kartenbereichs.",gplaces:"Sehenswertes in der Umgebung",more:"Mehr",less:"Weniger",ph:"Suche, z. B. Kinder, Burg, Regen",venue:"Ort:",photos:"Fotos: Wikimedia Commons, Urheber auf jedem Foto genannt"}
 };
 function tx(k){var L=D[window.LANG]||D.pl;return L[k]!=null?L[k]:D.pl[k];}
 function applyD(){
