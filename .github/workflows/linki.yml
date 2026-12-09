@@ -1,0 +1,28 @@
+# Kontrola linków przewodnika (R-470) – raz w miesiącu, 1. dnia o 6:23 (zimą; latem 7:23) czasu polskiego.
+# Zepsuty link na pewno (404, brak domeny, strona zawieszona, domena na sprzedaż, błąd bazy) = przebieg czerwony
+# i mail z GitHuba. Ostrzeżenia (strona chwilowo nie odpowiada, blokada automatów) tylko w raporcie.
+# Raport: GitHub → Actions → „Kontrola linków” → ostatni przebieg (podsumowanie i plik linki-raport).
+# Ręcznie: Run workflow, albo lokalnie: node tools/linki.js
+name: Kontrola linków
+on:
+  schedule:
+    - cron: "23 5 1 * *"
+  workflow_dispatch:
+jobs:
+  linki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Sprawdź linki
+        run: node tools/linki.js
+      - name: Zachowaj raport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linki-raport
+          path: linki-raport.md
+          retention-days: 400
