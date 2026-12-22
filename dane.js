@@ -662,7 +662,7 @@ window.LINKI={
   sprzet:{pl:"https://www.ekajaki.pl/wypozyczalnia-sprzetu-wodnego-cennik.html",en:"https://www.ekajaki.com/water-sports-rental-price-list.html",de:"https://www.ekajaki.de/wassersportverleih-preisliste.html"},
   sauna:{pl:"https://www.ekajaki.pl/sauna-finska-wynajem",en:"https://www.ekajaki.com/finnish-sauna-rental.html",de:"https://www.ekajaki.de/finnische-sauna-mieten.html"},
   pole:{pl:"https://www.ekajaki.pl/pole-namiotowe.html",en:"https://www.ekajaki.com/camping_site.html",de:"https://www.ekajaki.de/zeltplatz.html"},
-  nocleg:{pl:"https://www.lupawsko.com/rezerwacja-noclegu.html?nocleg=pole",en:"https://www.lupawsko.com/rezerwacja-noclegu.html?nocleg=pole&lang=en",de:"https://www.lupawsko.com/rezerwacja-noclegu.html?nocleg=pole&lang=de"},
+  nocleg:{pl:"https://www.lupawsko.com/pole-namiotowe.html",en:"https://www.lupawsko.com/en/pole-namiotowe.html",de:"https://www.lupawsko.com/de/pole-namiotowe.html"},
   rower:{pl:"https://kaszubskierowery.pl/"}
 };
 /* karta (polska nazwa) -> klucz z LINKI; przycisk dostaje napis „Zapytaj” */

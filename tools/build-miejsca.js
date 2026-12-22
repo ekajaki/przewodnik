@@ -270,7 +270,8 @@ function linkUtm(k, file, extra) {
   const L = (ctx.LINKI || {})[k]; let u = L ? L.pl : ""; if (!u) return "";
   return u + (u.indexOf("?") >= 0 ? "&" : "?") + (extra ? extra + "&" : "") + "utm_source=przewodnik&utm_medium=referral&utm_campaign=strony-miejsc&utm_content=" + encodeURIComponent(file);
 }
-function plusDzien(iso) { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+/* lupawsko.com przyjmuje termin jako ?od=RRRR-MM-DD&noce=N (R-477, 22.12.2026); nocleg po ostatnim dniu imprezy, jak dotąd */
+function noceImprezy(o) { return Math.round((new Date((o.do || o.od) + "T12:00:00Z") - new Date(o.od + "T12:00:00Z")) / 864e5) + 1; }
 const JASIEN_KARTY = ["Jezioro Jasień", "Wrak kutra na Jasieniu Południowym"];
 function pobytBox(it) {
   const o = it.o, n = o._orig || o.n;
@@ -286,8 +287,8 @@ function pobytBox(it) {
     /* pole namiotowe od maja do września, zimą tylko pokoje (Andrzej, 8.12.2026) */
     const mies = +o.od.slice(5, 7), sezonPola = mies >= 5 && mies <= 9;
     p = (sezonPola ? `Pole namiotowe i pokoje w Łupawsku${kmS ? ", " + kmS + " od miejsca imprezy" : ""}${pole ? ", pole od " + pole.replace("/os.", " za osobę") : ""}.`
-                   : `Pokoje w Łupawsku${kmS ? ", " + kmS + " od miejsca imprezy" : ""} (pole namiotowe działa od maja do września).`) + (o.od >= today ? " Formularz otworzy się z datami imprezy." : "");
-    a = btn("Sprawdź termin", linkUtm("nocleg", it.file, (o.od >= today ? "date_from=" + o.od + "&date_to=" + plusDzien(o.do || o.od) : "")).replace("nocleg=pole", sezonPola ? "nocleg=pole" : "nocleg=pokoj2"), true);
+                   : `Pokoje w Łupawsku${kmS ? ", " + kmS + " od miejsca imprezy" : ""} (pole namiotowe działa od maja do września).`) + (o.od >= today ? " Strona otworzy się z terminem imprezy." : "");
+    a = btn("Sprawdź termin", linkUtm("nocleg", it.file, (o.od >= today ? "od=" + o.od + "&noce=" + noceImprezy(o) : "")).replace("pole-namiotowe.html", sezonPola ? "pole-namiotowe.html" : "pokoje.html"), true);
   } else if (JASIEN_KARTY.indexOf(n) >= 0) {
     h = "Chcesz wypłynąć na to jezioro?";
     p = (G.sprzet ? G.sprzet.pl.replace("na przystani przy polu", "na przystani eKajaki przy polu w Łupawsku") : "") + (pole ? " Nocleg nad jeziorem: pokoje przez cały rok, pole namiotowe od maja do września, od " + pole.replace("/os.", " za osobę") + "." : "");

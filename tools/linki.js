@@ -27,7 +27,7 @@ function dodaj(u, skad) {
   if (/…|\$\{|\{[a-z]|["'+]$/.test(u) || POMIN.test(u)) return;
   try { var p = new URL(u); } catch (e) { return; }
   if (p.hostname === "przewodnik.lupawsko.com") return;
-  ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "date_from", "date_to", "nocleg", "lang"].forEach(function (k) { p.searchParams.delete(k); });
+  ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "date_from", "date_to", "nocleg", "lang", "od", "noce"].forEach(function (k) { p.searchParams.delete(k); });
   p.hash = "";
   var k = p.toString();
   (zrodla[k] = zrodla[k] || new Set()).add(skad);
