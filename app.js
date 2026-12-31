@@ -825,9 +825,13 @@ document.addEventListener("click",function(e){
   var s=e.target.closest("[data-share]"); if(!s)return;
   var art=s.closest("article"), name=art.querySelector("h3").textContent;
   var url=location.origin+location.pathname+(LANG!=="pl"?"?lang="+LANG:"")+"#"+(s.dataset.sec||"atrakcje")+"/"+s.dataset.share;
+  /* PL: adres strony miejsca (podgląd ze zdjęciem w komunikatorach), gdy taka strona jest; mapa adresów doczytana raz */
+  var A=window.ADRESY_MIEJSC; if(LANG==="pl"&&A&&A[s.dataset.share])url=location.origin+"/miejsca/"+A[s.dataset.share]+".html";
   if(navigator.share)navigator.share({title:name,text:name+" – "+T("shareTxt"),url:url}).catch(function(){});
   else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){s.innerHTML=ic('check');setTimeout(function(){s.innerHTML=ic('share')},1500);});
 });
+/* mapa adresów stron miejsc – po wczytaniu strony, bez blokowania; brak pliku = zostaje adres aplikacji */
+setTimeout(function(){if(window.fetch&&!window.ADRESY_MIEJSC)fetch("/miejsca/adresy.json").then(function(r){return r.ok?r.json():null}).then(function(j){if(j)window.ADRESY_MIEJSC=j;}).catch(function(){});},4000);
 
 /* ---------- Pogoda (Open-Meteo, bez klucza) ---------- */
 function wmo(c){if(c===0)return "wx-sun";if(c<=2)return "wx-partly";if(c===3)return "wx-cloud";if(c<=48)return "wx-fog";if(c<=57)return "wx-drizzle";if(c<=67||(c>=80&&c<=82))return "wx-rain";if(c<=86)return "wx-snow";return "wx-storm";}

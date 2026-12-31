@@ -457,6 +457,8 @@ async function main() {
   fs.writeFileSync(path.join(ROOT, "ukryte.json"), JSON.stringify(rows.filter(r => r.zastepuje && r.ukryty && !r.opis && !r.miejsce).map(r => ({ sekcja: r.sekcja, nazwa: r.zastepuje, zastepuje: r.zastepuje, ukryty: true }))));
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`);
 
+  /* adresy.json – id karty (slug nazwy) → plik strony miejsca; „Udostępnij” w PL daje adres strony ze zdjęciem */
+  { const m = {}; items.forEach(i => { const k = slug(i.o._orig || i.o.n); if (k && !m[k]) m[k] = i.file; }); fs.writeFileSync(path.join(OUT, "adresy.json"), JSON.stringify(m)); }
   /* llms.txt – krótki spis dla wyszukiwarek AI (lista przewodnika: llms-txt) */
   {
     const byName = {}; items.forEach(i => { if (!byName[i.o.n]) byName[i.o.n] = i.file; });
