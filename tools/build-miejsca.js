@@ -457,6 +457,22 @@ async function main() {
   fs.writeFileSync(path.join(ROOT, "ukryte.json"), JSON.stringify(rows.filter(r => r.zastepuje && r.ukryty && !r.opis && !r.miejsce).map(r => ({ sekcja: r.sekcja, nazwa: r.zastepuje, zastepuje: r.zastepuje, ukryty: true }))));
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`);
 
+  /* llms.txt – krótki spis dla wyszukiwarek AI (lista przewodnika: llms-txt) */
+  {
+    const byName = {}; items.forEach(i => { if (!byName[i.o.n]) byName[i.o.n] = i.file; });
+    const L = ["# Łupawsko i okolice – przewodnik", "",
+      "> Bezpłatny przewodnik po okolicy Łupawska i Jeziora Jasień (gm. Czarna Dąbrówka, pow. bytowski, Kaszuby, Pomorze) dla gości pola namiotowego i pokoi eKajaki.pl. Atrakcje, jedzenie, sklepy, imprezy i miejsca na deszcz do ok. 50 km, z odległością od bazy (Łupawsko 12A). Wersje: polska, angielska (?lang=en), niemiecka (?lang=de).", "",
+      "Baza: eKajaki.pl, Łupawsko 12A – spływy kajakowe Łupawą, pole namiotowe (maj–wrzesień), pokoje (cały rok), sauna nad Jeziorem Jasień: https://ekajaki.pl", "",
+      "## Działy", ""];
+    Object.keys(bySec).forEach(sec => { const S = SECTIONS[sec] || {}; L.push(`- [${S.h || sec}](${SITE}/miejsca/${sec}.html): ${(S.lead || "").replace(/\s+/g, " ").trim()}`); });
+    L.push("", "## 10 miejsc, których nie można pominąć", "");
+    (ctx.TOP10 || []).forEach(t => { const fl = byName[t.n]; L.push(fl ? `- [${t.n}](${SITE}/miejsca/${fl}.html): ${t.pl}` : `- ${t.n}: ${t.pl}`); });
+    L.push("", "## Zasady", "", "- Rezerwaty ścisłe (m.in. „Gniazda orła bielika”, „Skotawskie Łąki”) są niedostępne; ognisko tylko w miejscach wyznaczonych.",
+      "- Godziny i ceny lokali sprawdzamy, ale mogą się zmienić – karty ze znacznikiem „sprawdź” warto potwierdzić telefonicznie.", "",
+      "## Więcej", "", `- [Spis wszystkich miejsc](${SITE}/miejsca/index.html)`, `- [Mapa strony](${SITE}/sitemap.xml)`, `- [Przewodnik (aplikacja)](${SITE}/)`, "");
+    fs.writeFileSync(path.join(ROOT, "llms.txt"), L.join("\n"));
+  }
+
   /* raport */
   const sz = fs.readdirSync(OUT).reduce((a, f) => a + fs.statSync(path.join(OUT, f)).size, 0);
   console.log("Wpisy z bazy: " + rows.length + ", ukryte pozycje pominięte: " + hidden.length);

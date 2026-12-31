@@ -23,11 +23,11 @@
 <link rel="preload" as="image" type="image/avif" href="foto/jezioro-jasien.avif" media="(min-width:701px)" fetchpriority="high">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.png?v=20261231j" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20261231j" sizes="any">
+<link rel="icon" href="favicon.png?v=20261231k" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20261231k" sizes="any">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristDestination","name":"Łupawsko i Jezioro Jasień","description":"Wieś nad Jeziorem Jasień w Parku Krajobrazowym Dolina Słupi, gmina Czarna Dąbrówka, powiat bytowski.","geo":{"@type":"GeoCoordinates","latitude":54.27538,"longitude":17.5884},"containedInPlace":{"@type":"AdministrativeArea","name":"Kaszuby, województwo pomorskie"},"publisher":{"@type":"Organization","name":"ekajaki.pl","url":"https://ekajaki.pl","telephone":"+48510808333"}}</script>
 <link rel="preload" href="fonty/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonty/fonty.css">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20261231j">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20261231k">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -827,18 +827,18 @@ var q=null;function h(e){var a=e.target.closest&&e.target.closest("[data-go]");i
 document.addEventListener("click",h,true);
 window.__gotowe=function(){document.removeEventListener("click",h,true);var g=document.getElementById("gsearch");
 if(g&&g.value)g.dispatchEvent(new Event("input",{bubbles:true}));if(q){q.classList.remove("czeka");q.click();q=null;}};})();</script>
-<script src="config.js?v=20261231j"></script>
-<script src="dane.js?v=20261231j"></script>
-<script src="icons.js?v=20261231j"></script>
-<script src="foto/foto.js?v=20261231j" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20261231j"></script>
-<script>window.PRZ_V="20261231j";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261231j"><\/script>');</script>
-<script src="szukaj-dane.js?v=20261231j"></script>
-<script src="drogi.js?v=20261231j" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20261231j"></script>
+<script src="config.js?v=20261231k"></script>
+<script src="dane.js?v=20261231k"></script>
+<script src="icons.js?v=20261231k"></script>
+<script src="foto/foto.js?v=20261231k" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20261231k"></script>
+<script>window.PRZ_V="20261231k";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20261231k"><\/script>');</script>
+<script src="szukaj-dane.js?v=20261231k"></script>
+<script src="drogi.js?v=20261231k" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20261231k"></script>
 <script>window.__gotowe&&window.__gotowe();
 /* biblioteka map dopiero po treści – nie zabiera łącza danym i aplikacji */
-(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20261231j";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
+(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20261231k";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){
@@ -867,7 +867,7 @@ function photo(el,k){var f=K[k]; if(!f)return;
   /* start: zdjęcie już jest w CSS; kafle i banery na telefonie – lekka wersja WebP */
   var tgt=el.querySelector(".tph")||el, small=el.classList.contains("tile")||window.innerWidth<=700;
   if(k!=="start"||el.classList.contains("tile")){tgt.style.backgroundImage='url("'+(small&&window.fotoM?window.fotoM(f.src):B+f.src)+'")';if(window.fotoBg)tgt.style.backgroundImage=window.fotoBg(f.src,!small);} /* AVIF, a gdy przeglądarka nie zna image-set – zostaje WebP/JPG */
-  var cr=document.createElement("small"); cr.className="cr"; cr.textContent=short(f.credit,el.classList.contains("tile")); el.appendChild(cr);}
+  var cr=document.createElement("small"); cr.className="cr"; cr.textContent=short(window.crTr?crTr(f.credit):f.credit,el.classList.contains("tile")); el.appendChild(cr);}
 K=Object.assign({},K);var FF=window.FOTO||{};if(FF["Jezioro Jasień"])K.start=FF["Jezioro Jasień"]; /* kadr bez linii energetycznej */
 /* tylko kadry z okolicy i letnie: Łupawa (rozrywka/aktywnie), Sobótka nad Jasieniem (imprezy), kamienice przy wieży św. Katarzyny (sklepy) */
 if(FF["Szlak kajakowy Łupawy"])K.rozrywka=FF["Szlak kajakowy Łupawy"];
@@ -897,7 +897,7 @@ function enrich(c){
   var meta=c.querySelector(":scope>.meta");
   /* zimowy kadr rynku przy letnich pozycjach → letnie kamienice przy wieży */
   var im=c.querySelector(".ph img");
-  if(im&&/\/rynek-bytow\.jpg$/.test(im.getAttribute("src")||"")&&FF["Gotycka Wieża św. Katarzyny"]){var w=FF["Gotycka Wieża św. Katarzyny"];im.src=B+w.src;var fc=c.querySelector(".ph figcaption");if(fc)fc.textContent=w.credit;}
+  if(im&&/\/rynek-bytow\.jpg$/.test(im.getAttribute("src")||"")&&FF["Gotycka Wieża św. Katarzyny"]){var w=FF["Gotycka Wieża św. Katarzyny"];im.src=B+w.src;var fc=c.querySelector(".ph figcaption");if(fc)fc.textContent=window.crTr?crTr(w.credit):w.credit;}
   if(im&&/\/jezioro-jelen-bytow\.jpg$/.test(im.getAttribute("src")||"")){var fg=c.querySelector(":scope>.ph");if(fg)fg.remove();c.classList.remove("has-ph");}
   var place="",km="";
   if(meta){var t=meta.textContent.trim(),ix=t.lastIndexOf(" · ");if(ix>0&&/km/.test(t.slice(ix))){place=t.slice(0,ix);km=t.slice(ix+3);}else place=t;

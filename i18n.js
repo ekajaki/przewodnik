@@ -191,3 +191,8 @@ document.addEventListener("click",function(e){var b=e.target.closest(".langs but
   var l=b.dataset.lang;try{localStorage.setItem(KEY,l);}catch(err){} if(window.hideLangHint)window.hideLangHint();
   if(l==="pl")window.applyLang(l);else window.ensureDane(function(){window.applyLang(l);});});
 })();
+
+/* podpisy zdjęć w EN/DE: „Fot.”, „Zdjęcie poglądowe”, „domena publiczna” */
+window.crTr=function(c){c=c||"";var L=window.LANG;if(L!=="en"&&L!=="de")return c;
+ var t=L==="en"?{f:"Photo:",z:"Illustrative photo",d:"public domain"}:{f:"Foto:",z:"Symbolbild",d:"gemeinfrei"};
+ return c.replace(/Zdjęcie poglądowe/g,t.z).replace(/domena publiczna/g,t.d).replace(/(^|[\s·])Fot\.(?=\s)/g,"$1"+t.f);};
