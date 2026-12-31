@@ -99,7 +99,7 @@ function card(o0,opts){
   var F=(window.FOTO||{})[o0.n];
   var h='<article class="card'+(F?' has-ph':'')+((o0.pin&&(opts.sec==="rozrywka"||opts.sec==="deszcz"))||opts.feat?' feat':'')+'" data-id="'+id+'">'+(F&&!opts.noPhoto?'<figure class="ph"><picture>'+(/^https?:/i.test(F.src)?(/\/pulpit\/przewodnik\/foto\/[0-9a-f-]+\.avif$/i.test(F.src)?'<source type="image/avif" srcset="'+esc(F.src)+'">':''):'<source type="image/avif" srcset="'+esc(window.fotoM(F.src,"avif"))+'">')+'<img loading="lazy" decoding="async" src="'+esc(/\/pulpit\/przewodnik\/foto\/[0-9a-f-]+\.avif$/i.test(F.src)?F.src.replace(/\.avif$/i,".jpg"):window.fotoM(F.src))+'" alt="'+esc(o.n)+'"></picture><figcaption>'+esc(window.crTr?crTr(F.credit):(F.credit||""))+'</figcaption></figure>':'')+'<div class="ch"><h3>'+esc(o.n)+'</h3>'+
     (opts.noFav?'':'<button class="fav'+(isFav(id)?' on':'')+'" data-fav="'+id+'" aria-pressed="'+isFav(id)+'" aria-label="'+esc(T("favA"))+'">'+(isFav(id)?ic('staron'):ic('star'))+'</button>')+'</div>'+
-    '<p class="meta">'+ic('pin')+' '+esc(o.p)+(k&&!opts.noKm?' · '+k+(ORIGIN_ME?' '+T("fromMe"):''):'')+'</p>';
+    '<p class="meta">'+ic('pin')+' '+esc(window.deN?deN(o.p):o.p)+(k&&!opts.noKm?' · '+k+(ORIGIN_ME?' '+T("fromMe"):''):'')+'</p>';
   if(opts.extra)h+=opts.extra;
   var st=openState(o0);
   if(st)h+='<p class="oh '+(st.open?'open':'shut')+'">'+(st.open?ic('open'):ic('closed'))+' '+esc(st.label)+'</p>';
@@ -202,7 +202,7 @@ function filtered(){
   var q=norm(query);
   return sortByDist(ATTR).filter(function(o){
     var d=dOf(o), okC=cat==="all"||(cat==="pieszo"?pieszoOk(o):cat==="blisko"?(d!=null&&d<=10):(o.c||[]).indexOf(cat)>=0);
-    var L=loc(o); return okC&&(!q||norm(o.n+" "+o.p+" "+o.d+" "+L.n+" "+L.d).indexOf(q)>=0);
+    var L=loc(o); return okC&&(!q||norm(o.n+" "+(window.deN?deN(o.p):o.p)+" "+o.d+" "+L.n+" "+L.d).indexOf(q)>=0);
   });
 }
 function renderAttr(){
@@ -928,7 +928,7 @@ function drawMarkers(){
   LAY.forEach(function(l){var g=layers[l[0]]; if(!g)return; g.clearLayers();
     l[2]().forEach(function(o0){if(!o0.ll)return;var o=loc(o0);
       L.marker(o0.ll,{icon:pinIcon(poiIco(l[0],o0),l[1]),title:o.n,alt:o.n,riseOnHover:true})
-       .bindPopup("<b>"+esc(o.n)+"</b><br>"+esc(o.p)+"<br><a target='_blank' rel='noopener' href='"+esc(mapsUrl(o0))+"'>"+esc(T("route"))+"</a>").addTo(g);});});
+       .bindPopup("<b>"+esc(o.n)+"</b><br>"+esc(window.deN?deN(o.p):o.p)+"<br><a target='_blank' rel='noopener' href='"+esc(mapsUrl(o0))+"'>"+esc(T("route"))+"</a>").addTo(g);});});
 }
 function initMap(){
   if(map)return;

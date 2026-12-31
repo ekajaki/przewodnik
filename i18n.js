@@ -196,3 +196,9 @@ document.addEventListener("click",function(e){var b=e.target.closest(".langs but
 window.crTr=function(c){c=c||"";var L=window.LANG;if(L!=="en"&&L!=="de")return c;
  var t=L==="en"?{f:"Photo:",z:"Illustrative photo",d:"public domain"}:{f:"Foto:",z:"Symbolbild",d:"gemeinfrei"};
  return c.replace(/Zdjęcie poglądowe/g,t.z).replace(/domena publiczna/g,t.d).replace(/(^|[\s·])Fot\.(?=\s)/g,"$1"+t.f);};
+
+/* wersja DE: dawne niemieckie nazwy miast w nawiasie przy miejscowości karty (raz na tekst) */
+window.deN=function(p){p=String(p||"");if(window.LANG!=="de")return p;
+ var M=[["Bytów","Bütow"],["Słupsk","Stolp"],["Lębork","Lauenburg"],["Kartuzy","Karthaus"],["Ustka","Stolpmünde"],["Kościerzyna","Berent"],["Miastko","Rummelsburg"]];
+ for(var i=0;i<M.length;i++){var re=new RegExp("(^|[^\\wąćęłńóśźżĄĆĘŁŃÓŚŹŻ])"+M[i][0]+"(?![\\wąćęłńóśźż])");if(re.test(p)&&p.indexOf(M[i][1])<0){p=p.replace(re,"$1"+M[i][0]+" ("+M[i][1]+")");}}
+ return p;};
