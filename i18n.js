@@ -184,7 +184,7 @@ window.applyLang=function(l){
   });
   var m=MAPS[l]; for(var n in MAPS.pl)window[n]=m[n]||MAPS.pl[n];
   document.querySelectorAll(".langs button").forEach(function(b){b.classList.toggle("on",b.dataset.lang===l);b.setAttribute("aria-pressed",b.dataset.lang===l);});
-  var t={pl:"Łupawsko i okolice – przewodnik",en:"Łupawsko & surroundings – guide",de:"Łupawsko und Umgebung – Reiseführer"};document.title=t[l];
+  var t={pl:"Łupawsko i Jezioro Jasień — przewodnik po okolicy: atrakcje, jedzenie, imprezy",en:"Łupawsko and Lake Jasień — local guide: sights, food, events",de:"Łupawsko und Jasień-See — Reiseführer für die Umgebung: Ausflugsziele, Essen, Veranstaltungen"};document.title=t[l];
   if(typeof window.rerenderAll==="function")window.rerenderAll();
 };
 document.addEventListener("click",function(e){var b=e.target.closest(".langs button");if(!b)return;
