@@ -198,13 +198,21 @@ function renderStatic(){
 var cat="all", query="";
 /* „Dojdę pieszo”: do 5 km od bazy (albo od pozycji gościa) – tyle, ile karta pokazuje z czasem dojścia */
 function pieszoOk(o){var d=dOf(o);return d!=null&&d<=5&&!/^Wrak kutra/.test(o._orig||o.n);} /* wrak leży na wodzie */
+/* szukajka Atrakcji: każde słowo osobno („zamek bytów”); dłuższe słowo łapie też odmianę (bez 2 ostatnich liter) */
+function qWords(q){return norm(q).split(/[\s,;]+/).filter(function(w){return w.length>1});}
+function wHit(t,w){return t.indexOf(w)>=0||(w.length>=5&&t.indexOf(w.slice(0,Math.max(4,w.length-2)))>=0);}
+var attrPart=[]; /* częściowe dopasowania (część słów) – pod „Pokaż też…” */
 function filtered(){
-  var q=norm(query);
+  var W=qWords(query); attrPart=[];
   return sortByDist(ATTR).filter(function(o){
     var d=dOf(o), okC=cat==="all"||(cat==="pieszo"?pieszoOk(o):cat==="blisko"?(d!=null&&d<=10):(o.c||[]).indexOf(cat)>=0);
-    var L=loc(o); return okC&&(!q||norm(o.n+" "+(window.deN?deN(o.p):o.p)+" "+o.d+" "+L.n+" "+L.d).indexOf(q)>=0);
-  });
+    if(!okC)return false; if(!W.length)return true;
+    var L=loc(o), t=norm(o.n+" "+(window.deN?deN(o.p):o.p)+" "+o.d+" "+L.n+" "+L.d), k=W.filter(function(w){return wHit(t,w)}).length;
+    if(k===W.length)return true; if(k>0&&W.length>1)attrPart.push(o); return false;
+  }).map(function(o,i){var n=norm(loc(o).n+" "+o.n);return {o:o,i:i,s:W.filter(function(w){return wHit(n,w)}).length};})
+    .sort(function(a,b){return b.s-a.s||a.i-b.i}).map(function(x){return x.o}); /* najpierw te, które mają słowa w nazwie */
 }
+var PART_T={pl:["Pokaż też częściowe dopasowania","Pasuje tylko część słów"],en:["Also show partial matches","Only some words match"],de:["Auch Teiltreffer zeigen","Nur einige Wörter passen"]};
 function renderAttr(){
   chipRow($("cat-chips"),[["all",T("all")],["pieszo",T("walkChip")],["przyroda",CATN.przyroda],["woda",CATN.woda],["zabytki",CATN.zabytki],["nietypowe",CATN.nietypowe],["blisko",T("near10")]],cat,"cat");
   var f=filtered();
@@ -217,6 +225,8 @@ function renderAttr(){
     $("attr-list").innerHTML=["jasien","okolice","bytow","dalej"].filter(function(z){return G[z].length}).map(function(z){
       return '<h3 class="zone">'+esc(T("zone_"+z))+' <span class="zn">'+G[z].length+'</span></h3><p class="zone-l">'+esc(T("zoneL_"+z))+'</p>'+G[z].map(function(o){return card(o,{sec:"atrakcje"})}).join("");}).join("");
   } else $("attr-list").innerHTML=f.map(function(o){return card(o,{sec:"atrakcje"})}).join("");
+  if(attrPart.length){var PT=PART_T[LANG]||PART_T.pl;
+    $("attr-list").insertAdjacentHTML("beforeend",'<details class="part"><summary class="btn ghost">'+esc(PT[0])+' ('+attrPart.length+')</summary><p class="zone-l">'+esc(PT[1])+'</p>'+attrPart.map(function(o){return card(o,{sec:"atrakcje"})}).join("")+'</details>');}
   if(map)drawMarkers();
 }
 $("cat-chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;cat=b.dataset.cat;renderAttr();});
