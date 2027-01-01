@@ -1150,3 +1150,8 @@ renderOffline();netBar();renderMsze();langHint();
 })();
 /* biblioteka map doczytuje się po treści (pierwsze wejście na słabym łączu): gdy dojdzie, dorysuj mapy, które na nią czekały */
 window.__mapyGotowe=function(){try{renderBike();var m=$("map");if(m&&m.querySelector(".empty")){m.innerHTML="";initMap();}}catch(e){}};
+
+/* A+ / A− – większy tekst kart (zapamiętany w telefonie) */
+(function(){var b=document.getElementById("aplus");if(!b)return;var h=document.documentElement;
+ function set(on){h.classList.toggle("big",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"A\u2212":"A+";try{localStorage.setItem("big",on?"1":"0")}catch(e){}}
+ set(h.classList.contains("big"));b.addEventListener("click",function(){set(!h.classList.contains("big"))});})();

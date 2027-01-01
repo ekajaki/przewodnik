@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<script>(function(){var o="";try{var m=(location.search.match(/[?&]menu=(5|8)/)||[])[1];if(m)localStorage.setItem("menu",m);o=localStorage.getItem("menu")||"";}catch(e){}if(o!=="8")document.documentElement.className+=" menu5";})();</script>
+<script>(function(){var o="";try{var m=(location.search.match(/[?&]menu=(5|8)/)||[])[1];if(m)localStorage.setItem("menu",m);o=localStorage.getItem("menu")||"";}catch(e){}if(o!=="8")document.documentElement.className+=" menu5";try{if(localStorage.getItem("big")==="1")document.documentElement.className+=" big";}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Łupawsko i Jezioro Jasień — przewodnik po okolicy: atrakcje, jedzenie, imprezy</title>
@@ -23,11 +23,11 @@
 <link rel="preload" as="image" type="image/avif" href="foto/jezioro-jasien.avif" media="(min-width:701px)" fetchpriority="high">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="favicon.png?v=20270101b" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20270101b" sizes="any">
+<link rel="icon" href="favicon.png?v=20270101c" type="image/png" sizes="96x96"><link rel="icon" href="favicon.ico?v=20270101c" sizes="any">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TouristDestination","name":"Łupawsko i Jezioro Jasień","description":"Wieś nad Jeziorem Jasień w Parku Krajobrazowym Dolina Słupi, gmina Czarna Dąbrówka, powiat bytowski.","geo":{"@type":"GeoCoordinates","latitude":54.27538,"longitude":17.5884},"containedInPlace":{"@type":"AdministrativeArea","name":"Kaszuby, województwo pomorskie"},"publisher":{"@type":"Organization","name":"ekajaki.pl","url":"https://ekajaki.pl","telephone":"+48510808333"}}</script>
 <link rel="preload" href="fonty/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonty/fonty.css">
-<link rel="stylesheet" href="vendor/leaflet.css?v=20270101b">
+<link rel="stylesheet" href="vendor/leaflet.css?v=20270101c">
 <style>
 /* ============ Koncepcja D „Portal regionu” ============ */
 :root{
@@ -86,6 +86,9 @@ header.top p{display:none;margin:0;font:600 .62rem/1.2 var(--sans);letter-spacin
 .langs{display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(8,20,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.22)}
 .langs button{min-width:40px;min-height:40px;border-radius:99px;border:0;background:transparent;color:#fff;font:700 .74rem var(--sans);letter-spacing:.04em;cursor:pointer}
 .langs button.on{background:#fff;color:var(--navy)}
+.aplus{min-width:44px;min-height:44px;margin-right:6px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(8,20,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:800 .85rem var(--sans);cursor:pointer}
+.aplus[aria-pressed="true"]{background:#fff;color:var(--navy)}
+html.big .card,html.big #stay{zoom:1.18}
 
 /* ---------- Widoki i baner sekcji ---------- */
 .view{display:none;padding:0 0 12px}
@@ -525,7 +528,7 @@ window.fetch=function(u){try{if(/api\.open-meteo\.com/.test(String(u&&u.url||u))
       <h1 data-i18n="hdr.t"><span class="sr">Łupawsko </span>i okolice</h1>
       <p data-i18n="hdr.s">Kieszonkowy przewodnik: Jezioro Jasień, dolina Łupawy, Bytów</p>
     </div></a>
-    <div class="langs" role="group" aria-label="Język / Language / Sprache"><button data-lang="pl">PL</button><button data-lang="en">EN</button><button data-lang="de">DE</button></div>
+    <button class="aplus" id="aplus" type="button" aria-pressed="false" aria-label="Większy tekst / Larger text / Größere Schrift">A+</button><div class="langs" role="group" aria-label="Język / Language / Sprache"><button data-lang="pl">PL</button><button data-lang="en">EN</button><button data-lang="de">DE</button></div>
   </div>
 </header>
 
@@ -827,18 +830,18 @@ var q=null;function h(e){var a=e.target.closest&&e.target.closest("[data-go]");i
 document.addEventListener("click",h,true);
 window.__gotowe=function(){document.removeEventListener("click",h,true);var g=document.getElementById("gsearch");
 if(g&&g.value)g.dispatchEvent(new Event("input",{bubbles:true}));if(q){q.classList.remove("czeka");q.click();q=null;}};})();</script>
-<script src="config.js?v=20270101b"></script>
-<script src="dane.js?v=20270101b"></script>
-<script src="icons.js?v=20270101b"></script>
-<script src="foto/foto.js?v=20270101b" onerror="window.FOTO={}"></script>
-<script src="i18n.js?v=20270101b"></script>
-<script>window.PRZ_V="20270101b";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20270101b"><\/script>');</script>
-<script src="szukaj-dane.js?v=20270101b"></script>
-<script src="drogi.js?v=20270101b" onerror="window.DROGI={}"></script>
-<script src="app.js?v=20270101b"></script>
+<script src="config.js?v=20270101c"></script>
+<script src="dane.js?v=20270101c"></script>
+<script src="icons.js?v=20270101c"></script>
+<script src="foto/foto.js?v=20270101c" onerror="window.FOTO={}"></script>
+<script src="i18n.js?v=20270101c"></script>
+<script>window.PRZ_V="20270101c";if(window.LANG!=="pl")document.write('<script src="i18n-dane.js?v=20270101c"><\/script>');</script>
+<script src="szukaj-dane.js?v=20270101c"></script>
+<script src="drogi.js?v=20270101c" onerror="window.DROGI={}"></script>
+<script src="app.js?v=20270101c"></script>
 <script>window.__gotowe&&window.__gotowe();
 /* biblioteka map dopiero po treści – nie zabiera łącza danym i aplikacji */
-(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20270101b";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
+(function(){var x=document.createElement("script");x.src="vendor/leaflet.js?v=20270101c";x.onload=function(){window.__mapyGotowe&&window.__mapyGotowe()};document.body.appendChild(x);})();</script>
 <script>
 /* Koncepcja D: zdjęcia kafli i banerów, teksty dekoracyjne PL/EN/DE, rozwijanie opisów kart. */
 (function(){
